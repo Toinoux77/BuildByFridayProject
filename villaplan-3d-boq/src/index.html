@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VillaPlan 3D &amp; Vendor BOQ</title>
   <link rel="stylesheet" href="ressources/styles.css" />
-  <!-- Three.js (version r128 légère et stable via CDN) -->
+  <!-- Three.js (lightweight and stable r128 build via CDN) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
@@ -14,118 +14,129 @@
       <span class="brand-badge">3D / BOQ</span>
       <div>
         <h1>VillaPlan Studio</h1>
-        <p class="subtitle">Plan 2D → Modèle 3D &amp; Devis Peinture / Carrelage</p>
+        <p class="subtitle">2D Trace Overlay → 3D Engine → Vendor Purchase Order</p>
       </div>
     </div>
 
-    <div class="controls-bar">
-      <label>
-        Villa
-        <select id="presetSelect">
-          <option value="serenity">Villa Serenity (RDC Luxe)</option>
-          <option value="pavilion">The Pavilion (Suite &amp; Patio)</option>
-        </select>
-      </label>
+    <nav class="tabs" aria-label="Workspaces">
+      <button class="tab-btn active" data-tab="tab-2d">1. 2D Plan &amp; Overlay</button>
+      <button class="tab-btn" data-tab="tab-3d">2. 3D View</button>
+      <button class="tab-btn" data-tab="tab-boq">3. Quote &amp; Price Base</button>
+    </nav>
 
-      <label>
-        Hauteur sous plafond (m)
-        <input type="number" id="ceilingHeight" step="0.1" min="2.2" max="5.0" value="3.2" />
-      </label>
-
-      <label>
-        Couches peinture
-        <input type="number" id="paintCoats" min="1" max="5" value="2" />
-      </label>
-
-      <label>
-        Rendement peinture (m²/L)
-        <input type="number" id="paintCoverage" step="0.5" min="4" max="20" value="10" />
-      </label>
-
-      <label>
-        Chute carrelage (%)
-        <input type="number" id="tileWastage" min="0" max="30" value="10" />
-      </label>
-
-      <label class="file-btn">
-        Importer Plan (JPG/PNG)
-        <input type="file" id="planUpload" accept="image/png,image/jpeg,image/webp" hidden />
-      </label>
-
-      <button id="exportCsvBtn" class="btn-primary">Exporter BOQ CSV</button>
+    <div class="top-actions">
+      <select id="presetSelect" title="Load a villa preset">
+        <option value="serenity">Villa Serenity</option>
+        <option value="pavilion">The Pavilion</option>
+      </select>
+      <button id="exportCsvBtn" class="btn-primary">Export CSV</button>
     </div>
   </header>
 
-  <main class="workspace">
-    <!-- PANNEAU 1 : PLAN 2D & CALIBRAGE -->
-    <section class="panel panel-2d">
-      <div class="panel-header">
-        <h2>1. Plan 2D &amp; Échelle</h2>
-        <div class="panel-actions">
-          <button id="addRoomBtn" class="btn-secondary">+ Pièce</button>
-          <span class="hint">Glisser une pièce (grille 0,5 m) • Cliquer pour sélectionner</span>
+  <main class="main-content">
+    <!-- TAB 1: 2D PLAN & OVERLAY -->
+    <section id="tab-2d" class="tab-panel active">
+      <div class="toolbar">
+        <label class="file-btn">
+          Upload Plan (JPG/PNG)
+          <input type="file" id="planUpload" accept="image/png,image/jpeg,image/webp" hidden />
+        </label>
+
+        <label class="inline-control">
+          Overlay Opacity
+          <input type="range" id="overlayOpacity" min="0" max="100" value="45" />
+          <span id="overlayOpacityVal">45%</span>
+        </label>
+
+        <label class="inline-control">
+          Scale
+          <input type="range" id="scaleSlider" min="35" max="100" value="60" />
+          <span id="scaleValue">60 px/m</span>
+        </label>
+
+        <button id="addRoomBtn" class="btn-secondary">+ Add Room</button>
+      </div>
+
+      <div class="split-2d">
+        <div class="canvas-stage">
+          <canvas id="planCanvas" width="860" height="540"></canvas>
+          <p class="caption">Tip: drag a room to trace over the plan (0.5 m snap grid) or click to edit its properties.</p>
         </div>
-      </div>
 
-      <div class="scale-bar">
-        <span>Échelle plan :</span>
-        <input type="range" id="scaleSlider" min="30" max="90" value="55" />
-        <strong id="scaleValue">55 px / m</strong>
-      </div>
-
-      <div class="canvas-wrapper">
-        <canvas id="planCanvas" width="520" height="440"></canvas>
-      </div>
-
-      <div id="roomEditor" class="room-editor">
-        <h3>Pièce sélectionnée</h3>
-        <div id="roomEditorFields" class="editor-grid"></div>
+        <aside class="inspector">
+          <h3>Selected Room</h3>
+          <div id="roomEditorFields" class="editor-stack"></div>
+          <button id="deleteRoomBtn" class="btn-danger">Delete Room</button>
+        </aside>
       </div>
     </section>
 
-    <!-- PANNEAU 2 : VUE 3D -->
-    <section class="panel panel-3d">
-      <div class="panel-header">
-        <h2>2. Modèle 3D Extrudé</h2>
-        <div class="panel-actions">
-          <button id="toggleCutawayBtn" class="btn-secondary">Mode : Murs Complets</button>
-          <button id="resetCameraBtn" class="btn-secondary">Caméra Iso</button>
-        </div>
+    <!-- TAB 2: 3D VIEW -->
+    <section id="tab-3d" class="tab-panel">
+      <div class="toolbar">
+        <label class="inline-control">
+          Ceiling Height (m)
+          <input type="number" id="ceilingHeight" step="0.1" min="2.2" max="5.0" value="3.2" />
+        </label>
+        <button id="toggleCutawayBtn" class="btn-secondary">Mode: Full Walls</button>
+        <button id="resetCameraBtn" class="btn-secondary">Reset Camera</button>
+        <span class="hint">Drag inside the 3D view to orbit the camera</span>
       </div>
-      <div id="threeContainer" class="three-container"></div>
+
+      <div id="threeContainer" class="three-full"></div>
     </section>
 
-    <!-- PANNEAU 3 : BOQ FOURNISSEURS -->
-    <section class="panel panel-boq">
-      <div class="panel-header">
-        <h2>3. Facturation Fournisseurs (BOQ)</h2>
+    <!-- TAB 3: QUOTE & PRICE BASE -->
+    <section id="tab-boq" class="tab-panel">
+      <div class="toolbar">
+        <label class="inline-control">
+          Paint Coats
+          <input type="number" id="paintCoats" min="1" max="5" value="2" />
+        </label>
+        <label class="inline-control">
+          Coverage (m²/L)
+          <input type="number" id="paintCoverage" step="0.5" min="4" max="20" value="10" />
+        </label>
+        <label class="inline-control">
+          Tile Wastage (%)
+          <input type="number" id="tileWastage" min="0" max="30" value="10" />
+        </label>
       </div>
 
-      <div class="rates-bar">
-        <label>
-          Prix Carrelage (€/m²)
-          <input type="number" id="tilePrice" step="5" min="0" value="65" />
-        </label>
-        <label>
-          Prix Peinture (€/L)
-          <input type="number" id="paintPrice" step="1" min="0" value="18" />
-        </label>
-      </div>
+      <div class="boq-layout">
+        <div class="price-db-card">
+          <h3>Price Base (Project Rate Sheet)</h3>
+          <p class="small-muted">Built from vendor rate cards and past project history. Edit rates here to simulate vendor billing.</p>
+          <div class="db-grid">
+            <label>
+              Floor Tiles (€/m²)
+              <input type="number" id="tilePrice" step="5" min="0" value="65" />
+            </label>
+            <label>
+              Wall Paint (€/L)
+              <input type="number" id="paintPrice" step="1" min="0" value="18" />
+            </label>
+          </div>
 
-      <div id="boqList" class="boq-list"></div>
+          <div class="summary-box">
+            <div class="summary-line">
+              <span>Total Tiles (incl. wastage)</span>
+              <strong id="totalTileArea">0 m²</strong>
+            </div>
+            <div class="summary-line">
+              <span>Total Paint (net wall area)</span>
+              <strong id="totalPaintLiters">0 L</strong>
+            </div>
+            <div class="summary-line grand">
+              <span>Estimated Vendor Total</span>
+              <strong id="grandTotalCost">0 €</strong>
+            </div>
+          </div>
+        </div>
 
-      <div class="boq-summary">
-        <div class="summary-row">
-          <span>Total Carrelage (avec chute)</span>
-          <strong id="totalTileArea">0 m²</strong>
-        </div>
-        <div class="summary-row">
-          <span>Total Peinture (déduction ouvertures)</span>
-          <strong id="totalPaintLiters">0 L</strong>
-        </div>
-        <div class="summary-row total-cost">
-          <span>Montant Estimé Fournisseurs</span>
-          <strong id="grandTotalCost">0 €</strong>
+        <div class="boq-table-card">
+          <h3>Room-Wise Breakdown</h3>
+          <div id="boqList" class="boq-grid"></div>
         </div>
       </div>
     </section>

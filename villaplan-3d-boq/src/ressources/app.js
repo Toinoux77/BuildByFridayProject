@@ -1,21 +1,23 @@
 const PRESETS = {
   serenity: [
-    { id: "r1", name: "Salon & Séjour", x: 1.0, y: 1.0, w: 6.5, d: 5.0, openingsSqm: 6.5, color: "#dbeafe" },
-    { id: "r2", name: "Suite Parentale", x: 1.0, y: 6.0, w: 4.5, d: 4.0, openingsSqm: 3.2, color: "#fef3c7" },
-    { id: "r3", name: "Cuisine Îlot", x: 7.5, y: 1.0, w: 4.0, d: 4.0, openingsSqm: 2.8, color: "#dcfce7" },
-    { id: "r4", name: "Suite Invité", x: 5.5, y: 6.0, w: 4.0, d: 4.0, openingsSqm: 2.4, color: "#ede9fe" }
+    { id: "r1", name: "Salon & Séjour", x: 1.0, y: 1.0, w: 6.5, d: 5.0, openingsSqm: 6.5, color: "rgba(219, 234, 254, 0.75)" },
+    { id: "r2", name: "Suite Parentale", x: 1.0, y: 6.0, w: 4.5, d: 4.0, openingsSqm: 3.2, color: "rgba(254, 243, 199, 0.75)" },
+    { id: "r3", name: "Cuisine Îlot", x: 7.5, y: 1.0, w: 4.0, d: 4.0, openingsSqm: 2.8, color: "rgba(220, 252, 231, 0.75)" },
+    { id: "r4", name: "Suite Invité", x: 5.5, y: 6.0, w: 4.0, d: 4.0, openingsSqm: 2.4, color: "rgba(237, 233, 254, 0.75)" }
   ],
   pavilion: [
-    { id: "p1", name: "Grand Atrium", x: 1.5, y: 1.5, w: 7.0, d: 5.5, openingsSqm: 8.0, color: "#e0f2fe" },
-    { id: "p2", name: "Aile Nuit Sud", x: 1.5, y: 7.0, w: 5.0, d: 3.5, openingsSqm: 2.5, color: "#fef9c3" },
-    { id: "p3", name: "Bureau & Galerie", x: 6.5, y: 7.0, w: 4.0, d: 3.5, openingsSqm: 2.2, color: "#fce7f3" }
+    { id: "p1", name: "Grand Atrium", x: 1.5, y: 1.5, w: 7.0, d: 5.5, openingsSqm: 8.0, color: "rgba(224, 242, 254, 0.75)" },
+    { id: "p2", name: "Aile Nuit Sud", x: 1.5, y: 7.0, w: 5.0, d: 3.5, openingsSqm: 2.5, color: "rgba(254, 249, 195, 0.75)" },
+    { id: "p3", name: "Bureau & Galerie", x: 6.5, y: 7.0, w: 4.0, d: 3.5, openingsSqm: 2.2, color: "rgba(252, 231, 243, 0.75)" }
   ]
 };
 
 const state = {
+  activeTab: "tab-2d",
   rooms: structuredClone(PRESETS.serenity),
   selectedId: "r1",
-  pxPerMeter: 55,
+  pxPerMeter: 60,
+  overlayOpacity: 0.45,
   ceilingHeight: 3.2,
   paintCoats: 2,
   paintCoverage: 10,
@@ -28,37 +30,43 @@ const state = {
   dragOffsetMeters: { x: 0, y: 0 }
 };
 
-// --- ÉLÉMENTS DOM ---
 const canvas = document.getElementById("planCanvas");
 const ctx = canvas.getContext("2d");
-const scaleSlider = document.getElementById("scaleSlider");
-const scaleValue = document.getElementById("scaleValue");
 const roomEditorFields = document.getElementById("roomEditorFields");
+const deleteRoomBtn = document.getElementById("deleteRoomBtn");
 const boqList = document.getElementById("boqList");
 
-// --- THREE.JS SETUP ---
+// --- ONGLETS ---
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const target = btn.dataset.tab;
+    state.activeTab = target;
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(target).classList.add("active");
+
+    if (target === "tab-3d") {
+      resizeThree();
+      rebuild3DScene();
+    }
+  });
+});
+
+// --- THREE.JS ---
 const threeContainer = document.getElementById("threeContainer");
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xeef2f7);
 
-const camera = new THREE.PerspectiveCamera(
-  45,
-  threeContainer.clientWidth / threeContainer.clientHeight,
-  0.1,
-  100
-);
+const camera = new THREE.PerspectiveCamera(45, 800 / 580, 0.1, 100);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(threeContainer.clientWidth, threeContainer.clientHeight);
 threeContainer.appendChild(renderer.domElement);
 
-const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
-scene.add(ambientLight);
+scene.add(new THREE.AmbientLight(0xffffff, 0.75));
 const dirLight = new THREE.DirectionalLight(0xffffff, 0.65);
 dirLight.position.set(10, 18, 12);
 scene.add(dirLight);
-
-const gridHelper = new THREE.GridHelper(24, 24, 0xcbd5e1, 0xe2e8f0);
-scene.add(gridHelper);
+scene.add(new THREE.GridHelper(24, 24, 0xcbd5e1, 0xe2e8f0));
 
 const villaGroup = new THREE.Group();
 scene.add(villaGroup);
@@ -77,7 +85,14 @@ function updateCamera() {
 }
 updateCamera();
 
-// Rotation simple de la caméra 3D au glisser-déposer
+function resizeThree() {
+  const w = threeContainer.clientWidth || 800;
+  const h = threeContainer.clientHeight || 580;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+
 let isOrbiting = false;
 let prevMouse = { x: 0, y: 0 };
 renderer.domElement.addEventListener("mousedown", (e) => {
@@ -99,7 +114,6 @@ function rebuild3DScene() {
   while (villaGroup.children.length > 0) {
     villaGroup.remove(villaGroup.children[0]);
   }
-
   const wallHeight = state.cutaway ? state.ceilingHeight * 0.45 : state.ceilingHeight;
   const wallThickness = 0.22;
 
@@ -108,36 +122,28 @@ function rebuild3DScene() {
     const cx = room.x + room.w / 2;
     const cz = room.y + room.d / 2;
 
-    // Sol (Carrelage)
-    const floorGeo = new THREE.BoxGeometry(room.w, 0.12, room.d);
-    const floorMat = new THREE.MeshStandardMaterial({
-      color: isSelected ? 0xf59e0b : 0xf8fafc,
-      roughness: 0.4
-    });
-    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+    const floorMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(room.w, 0.12, room.d),
+      new THREE.MeshStandardMaterial({ color: isSelected ? 0xf59e0b : 0xf8fafc, roughness: 0.4 })
+    );
     floorMesh.position.set(cx, 0.06, cz);
     villaGroup.add(floorMesh);
 
-    // Murs périphériques
     const wallMat = new THREE.MeshStandardMaterial({
       color: isSelected ? 0xfbbf24 : 0xffffff,
       roughness: 0.85
     });
 
-    // Mur Nord & Sud
     [room.y, room.y + room.d].forEach((zPos) => {
-      const wGeo = new THREE.BoxGeometry(room.w, wallHeight, wallThickness);
-      const wMesh = new THREE.Mesh(wGeo, wallMat);
-      wMesh.position.set(cx, wallHeight / 2 + 0.12, zPos);
-      villaGroup.add(wMesh);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(room.w, wallHeight, wallThickness), wallMat);
+      m.position.set(cx, wallHeight / 2 + 0.12, zPos);
+      villaGroup.add(m);
     });
 
-    // Mur Ouest & Est
     [room.x, room.x + room.w].forEach((xPos) => {
-      const dGeo = new THREE.BoxGeometry(wallThickness, wallHeight, room.d);
-      const dMesh = new THREE.Mesh(dGeo, wallMat);
-      dMesh.position.set(xPos, wallHeight / 2 + 0.12, cz);
-      villaGroup.add(dMesh);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(wallThickness, wallHeight, room.d), wallMat);
+      m.position.set(xPos, wallHeight / 2 + 0.12, cz);
+      villaGroup.add(m);
     });
   });
 }
@@ -153,22 +159,10 @@ function computeRoomBOQ(room) {
   const areaSqm = room.w * room.d;
   const perimeterM = 2 * (room.w + room.d);
   const tileWithWastageSqm = areaSqm * (1 + state.tileWastage / 100);
-
-  const grossWallSqm = perimeterM * state.ceilingHeight;
-  const netWallSqm = Math.max(0, grossWallSqm - room.openingsSqm);
+  const netWallSqm = Math.max(0, perimeterM * state.ceilingHeight - room.openingsSqm);
   const paintLiters = (netWallSqm * state.paintCoats) / Math.max(1, state.paintCoverage);
-
-  const roomCost =
-    tileWithWastageSqm * state.tilePrice + paintLiters * state.paintPrice;
-
-  return {
-    areaSqm,
-    perimeterM,
-    tileWithWastageSqm,
-    netWallSqm,
-    paintLiters,
-    roomCost
-  };
+  const roomCost = tileWithWastageSqm * state.tilePrice + paintLiters * state.paintPrice;
+  return { areaSqm, perimeterM, tileWithWastageSqm, netWallSqm, paintLiters, roomCost };
 }
 
 function renderBOQ() {
@@ -178,21 +172,22 @@ function renderBOQ() {
   let totalCost = 0;
 
   state.rooms.forEach((room) => {
-    const boq = computeRoomBOQ(room);
-    totalTile += boq.tileWithWastageSqm;
-    totalPaint += boq.paintLiters;
-    totalCost += boq.roomCost;
+    const b = computeRoomBOQ(room);
+    totalTile += b.tileWithWastageSqm;
+    totalPaint += b.paintLiters;
+    totalCost += b.roomCost;
 
     const card = document.createElement("div");
     card.className = `boq-card ${room.id === state.selectedId ? "active" : ""}`;
     card.innerHTML = `
       <div class="boq-card-top">
-        <span>${room.name} (${room.w.toFixed(1)}m × ${room.d.toFixed(1)}m)</span>
-        <span>${boq.roomCost.toFixed(0)} €</span>
+        <span>${room.name}</span>
+        <span>${b.roomCost.toFixed(0)} €</span>
       </div>
       <div class="boq-card-metrics">
-        <span>Carrelage : ${boq.tileWithWastageSqm.toFixed(1)} m²</span>
-        <span>Peinture : ${boq.paintLiters.toFixed(1)} L (${boq.netWallSqm.toFixed(1)} m² murs)</span>
+        <span>Sol : ${room.w.toFixed(1)}m × ${room.d.toFixed(1)}m (${b.areaSqm.toFixed(1)} m²)</span>
+        <span>Carrelage : ${b.tileWithWastageSqm.toFixed(1)} m²</span>
+        <span>Peinture : ${b.paintLiters.toFixed(1)} L (${b.netWallSqm.toFixed(1)} m² murs)</span>
       </div>
     `;
     card.addEventListener("click", () => {
@@ -207,17 +202,17 @@ function renderBOQ() {
   document.getElementById("grandTotalCost").textContent = `${totalCost.toFixed(0)} €`;
 }
 
-// --- RENDU PLAN 2D ---
+// --- CALQUE & PLAN 2D ---
 function draw2DPlan() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   if (state.bgImage) {
-    ctx.globalAlpha = 0.35;
+    ctx.save();
+    ctx.globalAlpha = state.overlayOpacity;
     ctx.drawImage(state.bgImage, 0, 0, canvas.width, canvas.height);
-    ctx.globalAlpha = 1;
+    ctx.restore();
   }
 
-  // Grille 1m
   ctx.strokeStyle = "#e5e7eb";
   ctx.lineWidth = 1;
   for (let x = 0; x <= canvas.width; x += state.pxPerMeter) {
@@ -233,7 +228,6 @@ function draw2DPlan() {
     ctx.stroke();
   }
 
-  // Pièces
   state.rooms.forEach((room) => {
     const px = room.x * state.pxPerMeter;
     const py = room.y * state.pxPerMeter;
@@ -241,7 +235,7 @@ function draw2DPlan() {
     const pd = room.d * state.pxPerMeter;
     const isSelected = room.id === state.selectedId;
 
-    ctx.fillStyle = room.color || "#dbeafe";
+    ctx.fillStyle = room.color || "rgba(219, 234, 254, 0.75)";
     ctx.fillRect(px, py, pw, pd);
 
     ctx.lineWidth = isSelected ? 3 : 1.5;
@@ -251,17 +245,20 @@ function draw2DPlan() {
     ctx.fillStyle = "#0f172a";
     ctx.font = "600 12px sans-serif";
     ctx.fillText(room.name, px + 8, py + 18);
-
     ctx.font = "11px sans-serif";
     ctx.fillStyle = "#475569";
     ctx.fillText(`${(room.w * room.d).toFixed(1)} m²`, px + 8, py + 34);
   });
 }
 
-// --- ÉDITEUR DE PIÈCE ---
 function renderRoomEditor() {
   const room = state.rooms.find((r) => r.id === state.selectedId);
-  if (!room) return;
+  deleteRoomBtn.disabled = state.rooms.length <= 1;
+
+  if (!room) {
+    roomEditorFields.innerHTML = `<p class="small-muted">Aucune pièce sélectionnée.</p>`;
+    return;
+  }
 
   roomEditorFields.innerHTML = `
     <label class="editor-field">
@@ -269,7 +266,7 @@ function renderRoomEditor() {
       <input type="text" id="edName" value="${room.name}" />
     </label>
     <label class="editor-field">
-      Ouvertures (portes/fenêtres m²)
+      Ouvertures (m²)
       <input type="number" id="edOpenings" step="0.2" min="0" value="${room.openingsSqm}" />
     </label>
     <label class="editor-field">
@@ -300,11 +297,19 @@ function renderRoomEditor() {
   });
 }
 
-// --- INTERACTION SOURIS PLAN 2D ---
+deleteRoomBtn.addEventListener("click", () => {
+  if (state.rooms.length <= 1) return;
+  state.rooms = state.rooms.filter((r) => r.id !== state.selectedId);
+  state.selectedId = state.rooms[0]?.id || null;
+  renderAll();
+});
+
 canvas.addEventListener("mousedown", (e) => {
   const rect = canvas.getBoundingClientRect();
-  const mx = (e.clientX - rect.left) / state.pxPerMeter;
-  const my = (e.clientY - rect.top) / state.pxPerMeter;
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const mx = ((e.clientX - rect.left) * scaleX) / state.pxPerMeter;
+  const my = ((e.clientY - rect.top) * scaleY) / state.pxPerMeter;
 
   const hit = [...state.rooms]
     .reverse()
@@ -324,10 +329,11 @@ canvas.addEventListener("mousemove", (e) => {
   if (!room) return;
 
   const rect = canvas.getBoundingClientRect();
-  const mx = (e.clientX - rect.left) / state.pxPerMeter;
-  const my = (e.clientY - rect.top) / state.pxPerMeter;
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const mx = ((e.clientX - rect.left) * scaleX) / state.pxPerMeter;
+  const my = ((e.clientY - rect.top) * scaleY) / state.pxPerMeter;
 
-  // Snap sur grille 0.5m
   room.x = Math.max(0, Math.round((mx - state.dragOffsetMeters.x) * 2) / 2);
   room.y = Math.max(0, Math.round((my - state.dragOffsetMeters.y) * 2) / 2);
   renderAll();
@@ -337,10 +343,17 @@ window.addEventListener("mouseup", () => {
   state.draggingId = null;
 });
 
-// --- CONTRÔLES GLOBAUX ---
-scaleSlider.addEventListener("input", (e) => {
+// --- CONTRÔLES ---
+document.getElementById("overlayOpacity").addEventListener("input", (e) => {
+  const pct = Number(e.target.value);
+  state.overlayOpacity = pct / 100;
+  document.getElementById("overlayOpacityVal").textContent = `${pct}%`;
+  draw2DPlan();
+});
+
+document.getElementById("scaleSlider").addEventListener("input", (e) => {
   state.pxPerMeter = Number(e.target.value);
-  scaleValue.textContent = `${state.pxPerMeter} px / m`;
+  document.getElementById("scaleValue").textContent = `${state.pxPerMeter} px/m`;
   draw2DPlan();
 });
 
@@ -363,14 +376,14 @@ document.getElementById("presetSelect").addEventListener("change", (e) => {
 document.getElementById("addRoomBtn").addEventListener("click", () => {
   const idx = state.rooms.length + 1;
   const newRoom = {
-    id: `custom_${Date.now()}`,
+    id: `room_${Date.now()}`,
     name: `Pièce ${idx}`,
     x: 2.0,
     y: 2.0,
     w: 3.5,
     d: 3.5,
     openingsSqm: 2.0,
-    color: "#f1f5f9"
+    color: "rgba(241, 245, 249, 0.8)"
   };
   state.rooms.push(newRoom);
   state.selectedId = newRoom.id;
@@ -403,7 +416,7 @@ document.getElementById("planUpload").addEventListener("change", (e) => {
 
 document.getElementById("exportCsvBtn").addEventListener("click", () => {
   const rows = [
-    ["Piece", "Surface_m2", "Carrelage_avec_chute_m2", "Surface_murs_nette_m2", "Peinture_L", "Cout_estime_EUR"]
+    ["Piece", "Surface_m2", "Carrelage_avec_chute_m2", "Murs_nets_m2", "Peinture_L", "Cout_EUR"]
   ];
   state.rooms.forEach((r) => {
     const b = computeRoomBOQ(r);
@@ -416,12 +429,11 @@ document.getElementById("exportCsvBtn").addEventListener("click", () => {
       b.roomCost.toFixed(2)
     ]);
   });
-  const csv = rows.map((row) => row.join(",")).join("\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "villaplan-vendor-boq.csv";
+  a.download = "villaplan-boq.csv";
   a.click();
   URL.revokeObjectURL(url);
 });
