@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VillaPlan 3D &amp; Vendor BOQ</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Three.js (version r128 légère et stable via CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">3D / BOQ</span>
+      <div>
+        <h1>VillaPlan Studio</h1>
+        <p class="subtitle">Plan 2D → Modèle 3D &amp; Devis Peinture / Carrelage</p>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <label>
+        Villa
+        <select id="presetSelect">
+          <option value="serenity">Villa Serenity (RDC Luxe)</option>
+          <option value="pavilion">The Pavilion (Suite &amp; Patio)</option>
+        </select>
+      </label>
+
+      <label>
+        Hauteur sous plafond (m)
+        <input type="number" id="ceilingHeight" step="0.1" min="2.2" max="5.0" value="3.2" />
+      </label>
+
+      <label>
+        Couches peinture
+        <input type="number" id="paintCoats" min="1" max="5" value="2" />
+      </label>
+
+      <label>
+        Rendement peinture (m²/L)
+        <input type="number" id="paintCoverage" step="0.5" min="4" max="20" value="10" />
+      </label>
+
+      <label>
+        Chute carrelage (%)
+        <input type="number" id="tileWastage" min="0" max="30" value="10" />
+      </label>
+
+      <label class="file-btn">
+        Importer Plan (JPG/PNG)
+        <input type="file" id="planUpload" accept="image/png,image/jpeg,image/webp" hidden />
+      </label>
+
+      <button id="exportCsvBtn" class="btn-primary">Exporter BOQ CSV</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- PANNEAU 1 : PLAN 2D & CALIBRAGE -->
+    <section class="panel panel-2d">
+      <div class="panel-header">
+        <h2>1. Plan 2D &amp; Échelle</h2>
+        <div class="panel-actions">
+          <button id="addRoomBtn" class="btn-secondary">+ Pièce</button>
+          <span class="hint">Glisser une pièce (grille 0,5 m) • Cliquer pour sélectionner</span>
+        </div>
+      </div>
+
+      <div class="scale-bar">
+        <span>Échelle plan :</span>
+        <input type="range" id="scaleSlider" min="30" max="90" value="55" />
+        <strong id="scaleValue">55 px / m</strong>
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="planCanvas" width="520" height="440"></canvas>
+      </div>
+
+      <div id="roomEditor" class="room-editor">
+        <h3>Pièce sélectionnée</h3>
+        <div id="roomEditorFields" class="editor-grid"></div>
+      </div>
+    </section>
+
+    <!-- PANNEAU 2 : VUE 3D -->
+    <section class="panel panel-3d">
+      <div class="panel-header">
+        <h2>2. Modèle 3D Extrudé</h2>
+        <div class="panel-actions">
+          <button id="toggleCutawayBtn" class="btn-secondary">Mode : Murs Complets</button>
+          <button id="resetCameraBtn" class="btn-secondary">Caméra Iso</button>
+        </div>
+      </div>
+      <div id="threeContainer" class="three-container"></div>
+    </section>
+
+    <!-- PANNEAU 3 : BOQ FOURNISSEURS -->
+    <section class="panel panel-boq">
+      <div class="panel-header">
+        <h2>3. Facturation Fournisseurs (BOQ)</h2>
+      </div>
+
+      <div class="rates-bar">
+        <label>
+          Prix Carrelage (€/m²)
+          <input type="number" id="tilePrice" step="5" min="0" value="65" />
+        </label>
+        <label>
+          Prix Peinture (€/L)
+          <input type="number" id="paintPrice" step="1" min="0" value="18" />
+        </label>
+      </div>
+
+      <div id="boqList" class="boq-list"></div>
+
+      <div class="boq-summary">
+        <div class="summary-row">
+          <span>Total Carrelage (avec chute)</span>
+          <strong id="totalTileArea">0 m²</strong>
+        </div>
+        <div class="summary-row">
+          <span>Total Peinture (déduction ouvertures)</span>
+          <strong id="totalPaintLiters">0 L</strong>
+        </div>
+        <div class="summary-row total-cost">
+          <span>Montant Estimé Fournisseurs</span>
+          <strong id="grandTotalCost">0 €</strong>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
