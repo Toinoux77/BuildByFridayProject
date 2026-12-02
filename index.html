@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VillaPlan 3D &amp; Vendor BOQ</title>
+  <title>VillaPlan 3D &amp; Vendor BOQ — Wall Engine</title>
   <link rel="stylesheet" href="./styles.css" />
-  <!-- Three.js r128 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
@@ -14,20 +13,20 @@
       <span class="brand-badge">3D / BOQ</span>
       <div>
         <h1>VillaPlan Studio</h1>
-        <p class="subtitle">2D Trace &amp; Openings &rarr; 3D Engine &rarr; Vendor Purchase Order</p>
+        <p class="subtitle">Wall &amp; Opening Vectorizer &rarr; 3D Engine &rarr; Vendor BOQ</p>
       </div>
     </div>
 
     <nav class="tabs" aria-label="Workspaces">
-      <button class="tab-btn active" data-tab="tab-2d">1. 2D Plan &amp; Overlay</button>
+      <button class="tab-btn active" data-tab="tab-2d">1. 2D Walls &amp; Overlay</button>
       <button class="tab-btn" data-tab="tab-3d">2. 3D View</button>
       <button class="tab-btn" data-tab="tab-boq">3. Quote &amp; Price Base</button>
     </nav>
 
     <div class="top-actions">
       <select id="presetSelect" title="Load a villa preset">
-        <option value="serenity">Villa Serenity</option>
-        <option value="pavilion">The Pavilion</option>
+        <option value="serenity">Villa Serenity (Walls)</option>
+        <option value="pavilion">The Pavilion (Walls)</option>
       </select>
       <button id="resetStorageBtn" class="btn-secondary" title="Reset saved changes">Reset</button>
       <button id="exportCsvBtn" class="btn-secondary">Export CSV</button>
@@ -36,7 +35,7 @@
   </header>
 
   <main class="main-content">
-    <!-- TAB 1: 2D PLAN & OVERLAY -->
+    <!-- TAB 1: 2D WALLS & OVERLAY -->
     <section id="tab-2d" class="tab-panel active">
       <div class="toolbar">
         <label class="file-btn">
@@ -44,41 +43,51 @@
           <input type="file" id="planUpload" accept="image/png,image/jpeg,image/webp" hidden />
         </label>
 
+        <button id="drawWallModeBtn" class="btn-secondary">+ Draw Wall</button>
+        <button id="addFloorBtn" class="btn-secondary">+ Add Floor Zone</button>
+
         <label class="inline-control">
-          Overlay Opacity
+          Grid Snap
+          <select id="snapStepSelect">
+            <option value="0.01">0.01 m (1 cm)</option>
+            <option value="0.05">0.05 m (5 cm)</option>
+            <option value="0.10" selected>0.10 m (10 cm)</option>
+            <option value="0.25">0.25 m</option>
+          </select>
+        </label>
+
+        <label class="inline-control">
+          Overlay
           <input type="range" id="overlayOpacity" min="0" max="100" value="45" />
           <span id="overlayOpacityVal">45%</span>
         </label>
 
         <label class="inline-control">
           Scale
-          <input type="range" id="scaleSlider" min="30" max="110" value="60" />
-          <span id="scaleValue">60 px/m</span>
+          <input type="range" id="scaleSlider" min="30" max="120" value="65" />
+          <span id="scaleValue">65 px/m</span>
         </label>
 
-        <button id="calibrateBtn" class="btn-secondary">Calibrate Scale</button>
-        <button id="addRoomBtn" class="btn-secondary">+ Add Room</button>
+        <button id="calibrateBtn" class="btn-secondary">Calibrate</button>
       </div>
 
-      <div id="calibrationBanner" class="calib-banner hidden">
-        Click and drag across a known wall on the background plan to calibrate scale.
-      </div>
+      <div id="modeBanner" class="calib-banner hidden"></div>
 
       <div class="split-2d">
         <div class="canvas-stage">
           <canvas id="planCanvas" width="880" height="560"></canvas>
           <p class="caption">
-            Tip: drag a room to move (0.5 m snap), drag its orange corner/edge handles to resize, or add doors &amp; windows in the inspector.
+            Click a wall or floor zone to edit. Drag endpoints (orange handles) to resize walls, drag doors/windows directly along a wall, or toggle <strong>+ Draw Wall</strong> to trace new segments.
           </p>
         </div>
 
         <aside class="inspector">
-          <h3>Selected Room</h3>
-          <div id="roomEditorFields" class="editor-stack"></div>
+          <h3 id="inspectorTitle">Selected Element</h3>
+          <div id="elementEditorFields" class="editor-stack"></div>
 
-          <div class="inspector-section">
+          <div id="openingsSection" class="inspector-section">
             <div class="section-header">
-              <h4>Doors &amp; Windows</h4>
+              <h4>Doors &amp; Windows on Wall</h4>
               <div class="btn-row">
                 <button id="addDoorBtn" class="btn-mini">+ Door</button>
                 <button id="addWindowBtn" class="btn-mini">+ Window</button>
@@ -87,12 +96,7 @@
             <div id="openingsList" class="openings-stack"></div>
           </div>
 
-          <div class="inspector-section">
-            <h4>MEP Trades (Room)</h4>
-            <div id="mepEditorFields" class="mep-grid"></div>
-          </div>
-
-          <button id="deleteRoomBtn" class="btn-danger">Delete Room</button>
+          <button id="deleteElementBtn" class="btn-danger">Delete Selected</button>
         </aside>
       </div>
     </section>
@@ -101,8 +105,8 @@
     <section id="tab-3d" class="tab-panel">
       <div class="toolbar">
         <label class="inline-control">
-          Ceiling Height (m)
-          <input type="number" id="ceilingHeight" step="0.1" min="2.2" max="5.0" value="3.2" />
+          Default Wall Height (m)
+          <input type="number" id="ceilingHeight" step="0.05" min="2.0" max="6.0" value="3.00" />
         </label>
         <button id="toggleCutawayBtn" class="btn-secondary">Mode: Full Walls</button>
         <button id="resetCameraBtn" class="btn-secondary">Reset Camera</button>
@@ -133,29 +137,32 @@
       <div class="boq-layout">
         <div class="price-db-card">
           <h3>Price Base (Vendor SKU Catalog)</h3>
-          <p class="small-muted">Edit unit rates below to simulate vendor pricing across rooms and MEP trades.</p>
+          <p class="small-muted">Unit rates applied across wall segments, openings, floor zones, and MEP points.</p>
 
-          <div class="db-group-title">Floor Tiles (&euro;/m&sup2;)</div>
-          <div id="tileCatalogInputs" class="db-grid"></div>
+          <div class="db-group-title">Wall Structure (&euro;/m&sup2; gross)</div>
+          <div id="wallCatalogInputs" class="db-grid"></div>
 
           <div class="db-group-title">Wall Paints (&euro;/L)</div>
           <div id="paintCatalogInputs" class="db-grid"></div>
 
-          <div class="db-group-title">MEP &amp; Openings Unit Rates (&euro;/unit)</div>
+          <div class="db-group-title">Floor Tiles (&euro;/m&sup2;)</div>
+          <div id="tileCatalogInputs" class="db-grid"></div>
+
+          <div class="db-group-title">Openings &amp; MEP (&euro;/unit)</div>
           <div id="mepCatalogInputs" class="db-grid"></div>
 
           <div class="summary-box">
             <div class="summary-line">
-              <span>Total Tiles (incl. wastage)</span>
-              <strong id="totalTileArea">0 m&sup2;</strong>
+              <span>Total Wall Length / Net Paint Area</span>
+              <strong id="totalWallSummary">0 m / 0 m&sup2;</strong>
             </div>
             <div class="summary-line">
-              <span>Total Paint (net wall area)</span>
+              <span>Total Paint Required</span>
               <strong id="totalPaintLiters">0 L</strong>
             </div>
             <div class="summary-line">
-              <span>MEP &amp; Openings Total</span>
-              <strong id="totalMepCost">0 &euro;</strong>
+              <span>Total Tiles (incl. wastage)</span>
+              <strong id="totalTileArea">0 m&sup2;</strong>
             </div>
             <div class="summary-line grand">
               <span>Estimated Vendor Total</span>
@@ -165,8 +172,11 @@
         </div>
 
         <div class="boq-table-card">
-          <h3>Room-Wise Breakdown</h3>
-          <div id="boqList" class="boq-grid"></div>
+          <h3>Walls Breakdown</h3>
+          <div id="boqWallsList" class="boq-grid"></div>
+
+          <h3 style="margin-top: 10px;">Floor Zones &amp; MEP Breakdown</h3>
+          <div id="boqFloorsList" class="boq-grid"></div>
         </div>
       </div>
     </section>

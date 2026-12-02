@@ -1,153 +1,172 @@
-const STORAGE_KEY = "villaplan_studio_state_v2";
+const STORAGE_KEY = "villaplan_wall_engine_v1";
 
 const DEFAULT_CATALOG = {
-  tiles: {
-    porcelain: { name: "Porcelain Stone 60x60", price: 65, hex: "#e2e8f0" },
-    oak: { name: "Oak Wood-Look Tile", price: 78, hex: "#d6b892" },
-    marble: { name: "Carrara Marble Slab", price: 115, hex: "#f8fafc" }
+  wallTypes: {
+    structural: { name: "Load-Bearing Masonry (25cm)", thickness: 0.25, price: 85, hex: "#cbd5e1" },
+    partition: { name: "Gypsum Partition (10cm)", thickness: 0.10, price: 42, hex: "#f1f5f9" }
   },
   paints: {
     matte: { name: "Pure Matte White", price: 18, hex: "#ffffff" },
     eggshell: { name: "Warm Sand Eggshell", price: 22, hex: "#f5efe6" },
     sage: { name: "Mineral Sage Satin", price: 26, hex: "#dce6df" }
   },
+  tiles: {
+    porcelain: { name: "Porcelain Stone 60x60", price: 65, hex: "#e2e8f0" },
+    oak: { name: "Oak Wood-Look Tile", price: 78, hex: "#d6b892" },
+    marble: { name: "Carrara Marble Slab", price: 115, hex: "#f8fafc" }
+  },
   mep: {
+    doorUnit: { name: "Interior Door + Frame", price: 320 },
+    windowUnit: { name: "Double-Glazed Window", price: 480 },
     sockets: { name: "Power Socket (230V)", price: 45 },
     lights: { name: "LED Ceiling Point", price: 65 },
-    water: { name: "Plumbing / Water Point", price: 140 },
-    doorUnit: { name: "Interior Door + Frame", price: 320 },
-    windowUnit: { name: "Double-Glazed Window", price: 480 }
+    water: { name: "Plumbing / Water Point", price: 140 }
   }
 };
 
 const PRESETS = {
-  serenity: [
-    {
-      id: "r1",
-      name: "Living & Dining",
-      x: 1.0,
-      y: 1.0,
-      w: 6.5,
-      d: 5.0,
-      tileSku: "oak",
-      paintSku: "eggshell",
-      color: "rgba(219, 234, 254, 0.72)",
-      openings: [
-        { id: "o1", type: "window", wall: "north", offset: 1.2, width: 1.8, height: 1.4, sill: 0.9 },
-        { id: "o2", type: "window", wall: "north", offset: 3.8, width: 1.8, height: 1.4, sill: 0.9 },
-        { id: "o3", type: "door", wall: "east", offset: 1.5, width: 0.9, height: 2.1, sill: 0 }
-      ],
-      mep: { sockets: 6, lights: 3, water: 0 }
-    },
-    {
-      id: "r2",
-      name: "Master Suite",
-      x: 1.0,
-      y: 6.0,
-      w: 4.5,
-      d: 4.0,
-      tileSku: "oak",
-      paintSku: "sage",
-      color: "rgba(254, 243, 199, 0.72)",
-      openings: [
-        { id: "o4", type: "window", wall: "south", offset: 1.4, width: 1.5, height: 1.3, sill: 0.9 },
-        { id: "o5", type: "door", wall: "north", offset: 3.1, width: 0.9, height: 2.1, sill: 0 }
-      ],
-      mep: { sockets: 4, lights: 2, water: 0 }
-    },
-    {
-      id: "r3",
-      name: "Island Kitchen",
-      x: 7.5,
-      y: 1.0,
-      w: 4.0,
-      d: 4.0,
-      tileSku: "porcelain",
-      paintSku: "matte",
-      color: "rgba(220, 252, 231, 0.72)",
-      openings: [
-        { id: "o6", type: "window", wall: "east", offset: 1.2, width: 1.4, height: 1.2, sill: 1.0 },
-        { id: "o7", type: "door", wall: "west", offset: 1.5, width: 0.9, height: 2.1, sill: 0 }
-      ],
-      mep: { sockets: 6, lights: 2, water: 2 }
-    },
-    {
-      id: "r4",
-      name: "Guest & Bath Wing",
-      x: 5.5,
-      y: 6.0,
-      w: 4.0,
-      d: 4.0,
-      tileSku: "marble",
-      paintSku: "matte",
-      color: "rgba(237, 233, 254, 0.72)",
-      openings: [
-        { id: "o8", type: "window", wall: "south", offset: 1.3, width: 1.2, height: 1.2, sill: 1.0 },
-        { id: "o9", type: "door", wall: "north", offset: 0.8, width: 0.8, height: 2.1, sill: 0 }
-      ],
-      mep: { sockets: 3, lights: 2, water: 3 }
-    }
-  ],
-  pavilion: [
-    {
-      id: "p1",
-      name: "Grand Atrium",
-      x: 1.5,
-      y: 1.5,
-      w: 7.0,
-      d: 5.5,
-      tileSku: "marble",
-      paintSku: "matte",
-      color: "rgba(224, 242, 254, 0.72)",
-      openings: [
-        { id: "po1", type: "window", wall: "north", offset: 1.5, width: 2.2, height: 1.6, sill: 0.8 },
-        { id: "po2", type: "door", wall: "south", offset: 3.0, width: 1.0, height: 2.2, sill: 0 }
-      ],
-      mep: { sockets: 8, lights: 4, water: 0 }
-    },
-    {
-      id: "p2",
-      name: "South Bedroom Wing",
-      x: 1.5,
-      y: 7.0,
-      w: 5.0,
-      d: 3.5,
-      tileSku: "oak",
-      paintSku: "eggshell",
-      color: "rgba(254, 249, 195, 0.72)",
-      openings: [
-        { id: "po3", type: "window", wall: "south", offset: 1.6, width: 1.6, height: 1.3, sill: 0.9 },
-        { id: "po4", type: "door", wall: "north", offset: 2.0, width: 0.9, height: 2.1, sill: 0 }
-      ],
-      mep: { sockets: 4, lights: 2, water: 0 }
-    },
-    {
-      id: "p3",
-      name: "Kitchen & Utility",
-      x: 6.5,
-      y: 7.0,
-      w: 4.0,
-      d: 3.5,
-      tileSku: "porcelain",
-      paintSku: "sage",
-      color: "rgba(252, 231, 243, 0.72)",
-      openings: [
-        { id: "po5", type: "window", wall: "east", offset: 1.0, width: 1.2, height: 1.2, sill: 1.0 }
-      ],
-      mep: { sockets: 5, lights: 2, water: 3 }
-    }
-  ]
+  serenity: {
+    walls: [
+      // Outer structural shell (precise centimeter dimensions)
+      {
+        id: "w1",
+        label: "North Facade Wall",
+        x1: 1.00, y1: 1.00, x2: 11.40, y2: 1.00,
+        thickness: 0.25, wallType: "structural", paintSku: "eggshell", paintSides: 1,
+        openings: [
+          { id: "op1", type: "window", offset: 1.35, width: 1.80, height: 1.40, sill: 0.90 },
+          { id: "op2", type: "window", offset: 4.15, width: 1.80, height: 1.40, sill: 0.90 },
+          { id: "op3", type: "window", offset: 7.80, width: 1.40, height: 1.30, sill: 0.95 }
+        ]
+      },
+      {
+        id: "w2",
+        label: "East Facade Wall",
+        x1: 11.40, y1: 1.00, x2: 11.40, y2: 8.20,
+        thickness: 0.25, wallType: "structural", paintSku: "matte", paintSides: 1,
+        openings: [
+          { id: "op4", type: "window", offset: 1.40, width: 1.20, height: 1.20, sill: 1.00 },
+          { id: "op5", type: "window", offset: 4.80, width: 1.50, height: 1.30, sill: 0.90 }
+        ]
+      },
+      {
+        id: "w3",
+        label: "South Facade Wall",
+        x1: 11.40, y1: 8.20, x2: 1.00, y2: 8.20,
+        thickness: 0.25, wallType: "structural", paintSku: "sage", paintSides: 1,
+        openings: [
+          { id: "op6", type: "door", offset: 4.65, width: 1.00, height: 2.15, sill: 0.00 },
+          { id: "op7", type: "window", offset: 7.40, width: 1.60, height: 1.35, sill: 0.90 }
+        ]
+      },
+      {
+        id: "w4",
+        label: "West Facade Wall",
+        x1: 1.00, y1: 8.20, x2: 1.00, y2: 1.00,
+        thickness: 0.25, wallType: "structural", paintSku: "eggshell", paintSides: 1,
+        openings: [
+          { id: "op8", type: "window", offset: 2.20, width: 1.40, height: 1.35, sill: 0.90 }
+        ]
+      },
+      // Interior partitions (10 cm)
+      {
+        id: "w5",
+        label: "Living / Night Partition",
+        x1: 7.20, y1: 1.00, x2: 7.20, y2: 8.20,
+        thickness: 0.10, wallType: "partition", paintSku: "matte", paintSides: 2,
+        openings: [
+          { id: "op9", type: "door", offset: 3.10, width: 0.93, height: 2.10, sill: 0.00 }
+        ]
+      },
+      {
+        id: "w6",
+        label: "Kitchen Partition",
+        x1: 1.00, y1: 4.85, x2: 4.60, y2: 4.85,
+        thickness: 0.10, wallType: "partition", paintSku: "matte", paintSides: 2,
+        openings: [
+          { id: "op10", type: "door", offset: 2.30, width: 0.83, height: 2.10, sill: 0.00 }
+        ]
+      },
+      {
+        id: "w7",
+        label: "Bedroom Divider",
+        x1: 7.20, y1: 4.60, x2: 11.40, y2: 4.60,
+        thickness: 0.10, wallType: "partition", paintSku: "sage", paintSides: 2,
+        openings: [
+          { id: "op11", type: "door", offset: 0.65, width: 0.83, height: 2.10, sill: 0.00 }
+        ]
+      }
+    ],
+    floors: [
+      { id: "f1", name: "Living & Dining", x: 1.00, y: 1.00, w: 6.20, d: 3.85, tileSku: "oak", sockets: 6, lights: 3, water: 0 },
+      { id: "f2", name: "Kitchen", x: 1.00, y: 4.85, w: 6.20, d: 3.35, tileSku: "porcelain", sockets: 6, lights: 2, water: 2 },
+      { id: "f3", name: "Master Suite", x: 7.20, y: 1.00, w: 4.20, d: 3.60, tileSku: "oak", sockets: 4, lights: 2, water: 0 },
+      { id: "f4", name: "Guest & Bath", x: 7.20, y: 4.60, w: 4.20, d: 3.60, tileSku: "marble", sockets: 3, lights: 2, water: 3 }
+    ]
+  },
+  pavilion: {
+    walls: [
+      {
+        id: "pw1",
+        label: "North Glass Wall",
+        x1: 1.50, y1: 1.50, x2: 10.50, y2: 1.50,
+        thickness: 0.25, wallType: "structural", paintSku: "matte", paintSides: 1,
+        openings: [
+          { id: "pop1", type: "window", offset: 1.80, width: 2.40, height: 1.60, sill: 0.80 },
+          { id: "pop2", type: "window", offset: 5.20, width: 2.40, height: 1.60, sill: 0.80 }
+        ]
+      },
+      {
+        id: "pw2",
+        label: "East Wall",
+        x1: 10.50, y1: 1.50, x2: 10.50, y2: 7.50,
+        thickness: 0.25, wallType: "structural", paintSku: "matte", paintSides: 1,
+        openings: []
+      },
+      {
+        id: "pw3",
+        label: "South Wall",
+        x1: 10.50, y1: 7.50, x2: 1.50, y2: 7.50,
+        thickness: 0.25, wallType: "structural", paintSku: "eggshell", paintSides: 1,
+        openings: [
+          { id: "pop3", type: "door", offset: 4.00, width: 1.00, height: 2.15, sill: 0.00 }
+        ]
+      },
+      {
+        id: "pw4",
+        label: "West Wall",
+        x1: 1.50, y1: 7.50, x2: 1.50, y2: 1.50,
+        thickness: 0.25, wallType: "structural", paintSku: "matte", paintSides: 1,
+        openings: []
+      },
+      {
+        id: "pw5",
+        label: "Studio Partition",
+        x1: 6.80, y1: 1.50, x2: 6.80, y2: 7.50,
+        thickness: 0.12, wallType: "partition", paintSku: "sage", paintSides: 2,
+        openings: [
+          { id: "pop4", type: "door", offset: 2.50, width: 0.90, height: 2.10, sill: 0.00 }
+        ]
+      }
+    ],
+    floors: [
+      { id: "pf1", name: "Main Gallery", x: 1.50, y: 1.50, w: 5.30, d: 6.00, tileSku: "marble", sockets: 6, lights: 4, water: 0 },
+      { id: "pf2", name: "Private Suite", x: 6.80, y: 1.50, w: 3.70, d: 6.00, tileSku: "oak", sockets: 4, lights: 2, water: 2 }
+    ]
+  }
 };
 
 function loadInitialState() {
   const base = {
     activeTab: "tab-2d",
-    rooms: structuredClone(PRESETS.serenity),
+    walls: structuredClone(PRESETS.serenity.walls),
+    floors: structuredClone(PRESETS.serenity.floors),
     catalog: structuredClone(DEFAULT_CATALOG),
-    selectedId: "r1",
-    pxPerMeter: 60,
+    selected: { kind: "wall", id: "w1" }, // { kind: 'wall'|'floor', id }
+    pxPerMeter: 65,
+    snapStep: 0.10,
     overlayOpacity: 0.45,
-    ceilingHeight: 3.2,
+    ceilingHeight: 3.00,
     paintCoats: 2,
     paintCoverage: 10,
     tileWastage: 10,
@@ -167,33 +186,77 @@ function loadInitialState() {
 
 const state = loadInitialState();
 let bgImage = null;
-let interaction = null; // { mode: 'move'|'resize'|'calibrate', handle, startMx, startMy, origRoom, startPx, startPy, endPx, endPy }
-let isCalibrating = false;
+let toolMode = "select"; // 'select' | 'drawWall' | 'calibrate'
+let interaction = null;
 
 function saveState() {
   try {
     const { activeTab, ...persistable } = state;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(persistable));
   } catch (e) {
-    // ignore quota errors
+    // ignore
   }
+}
+
+function wallLength(w) {
+  return Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
+}
+
+function wallAngle(w) {
+  return Math.atan2(w.y2 - w.y1, w.x2 - w.x1);
+}
+
+function snapVal(val) {
+  const step = state.snapStep || 0.01;
+  return Math.round(val / step) * step;
+}
+
+function snapPointToEndpoints(mx, my, ignoreWallId = null) {
+  const thresholdMeters = 10 / state.pxPerMeter;
+  for (const w of state.walls) {
+    if (w.id === ignoreWallId) continue;
+    if (Math.hypot(mx - w.x1, my - w.y1) <= thresholdMeters) return { x: w.x1, y: w.y1, snapped: true };
+    if (Math.hypot(mx - w.x2, my - w.y2) <= thresholdMeters) return { x: w.x2, y: w.y2, snapped: true };
+  }
+  return { x: Number(snapVal(mx).toFixed(2)), y: Number(snapVal(my).toFixed(2)), snapped: false };
 }
 
 const canvas = document.getElementById("planCanvas");
 const ctx = canvas.getContext("2d");
-const roomEditorFields = document.getElementById("roomEditorFields");
+const inspectorTitle = document.getElementById("inspectorTitle");
+const elementEditorFields = document.getElementById("elementEditorFields");
+const openingsSection = document.getElementById("openingsSection");
 const openingsList = document.getElementById("openingsList");
-const mepEditorFields = document.getElementById("mepEditorFields");
-const deleteRoomBtn = document.getElementById("deleteRoomBtn");
-const boqList = document.getElementById("boqList");
+const deleteElementBtn = document.getElementById("deleteElementBtn");
 
-// Sync toolbar inputs on startup
+// Sync UI controls on startup
 document.getElementById("scaleSlider").value = state.pxPerMeter;
 document.getElementById("scaleValue").textContent = `${state.pxPerMeter} px/m`;
-document.getElementById("ceilingHeight").value = state.ceilingHeight;
+document.getElementById("snapStepSelect").value = state.snapStep.toFixed(2);
+document.getElementById("ceilingHeight").value = state.ceilingHeight.toFixed(2);
 document.getElementById("paintCoats").value = state.paintCoats;
 document.getElementById("paintCoverage").value = state.paintCoverage;
 document.getElementById("tileWastage").value = state.tileWastage;
+
+function setToolMode(mode) {
+  toolMode = mode;
+  const drawBtn = document.getElementById("drawWallModeBtn");
+  const calBtn = document.getElementById("calibrateBtn");
+  const banner = document.getElementById("modeBanner");
+
+  drawBtn.classList.toggle("btn-active-mode", mode === "drawWall");
+  calBtn.classList.toggle("btn-active-mode", mode === "calibrate");
+
+  if (mode === "drawWall") {
+    banner.textContent = "Draw Wall Mode: Click and drag on the canvas to trace a new wall segment (auto-snaps to existing wall corners).";
+    banner.classList.remove("hidden");
+  } else if (mode === "calibrate") {
+    banner.textContent = "Calibration Mode: Click and drag across a wall of known length on your uploaded background plan.";
+    banner.classList.remove("hidden");
+  } else {
+    banner.classList.add("hidden");
+  }
+}
 
 // --- TABS ---
 document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -212,12 +275,12 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
   });
 });
 
-// --- THREE.JS ENGINE WITH REAL WALL OPENINGS ---
+// --- THREE.JS ENGINE (SEGMENT WALLS + EXACT OPENINGS) ---
 const threeContainer = document.getElementById("threeContainer");
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xeef2f7);
 
-const camera = new THREE.PerspectiveCamera(45, 800 / 580, 0.1, 120);
+const camera = new THREE.PerspectiveCamera(45, 800 / 580, 0.1, 140);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 threeContainer.appendChild(renderer.domElement);
 
@@ -270,80 +333,15 @@ window.addEventListener("mousemove", (e) => {
 });
 renderer.domElement.addEventListener("wheel", (e) => {
   e.preventDefault();
-  cameraRadius = Math.max(7, Math.min(32, cameraRadius + e.deltaY * 0.01));
+  cameraRadius = Math.max(6, Math.min(34, cameraRadius + e.deltaY * 0.01));
   updateCamera();
 });
-
-function addWallWithOpenings({ start, alongAxis, length, wallHeight, wallThickness, openings, material, glassMat }) {
-  const sorted = [...openings]
-    .map((op) => {
-      const clampedOffset = Math.max(0.1, Math.min(length - 0.3, op.offset));
-      const clampedWidth = Math.max(0.3, Math.min(length - clampedOffset - 0.1, op.width));
-      return { ...op, offset: clampedOffset, width: clampedWidth };
-    })
-    .sort((a, b) => a.offset - b.offset);
-
-  const placeBox = (segOffset, segLen, segBottom, segH, mat) => {
-    if (segLen <= 0.01 || segH <= 0.01) return;
-    const geom =
-      alongAxis === "x"
-        ? new THREE.BoxGeometry(segLen, segH, wallThickness)
-        : new THREE.BoxGeometry(wallThickness, segH, segLen);
-    const mesh = new THREE.Mesh(geom, mat);
-    const mid = segOffset + segLen / 2;
-    if (alongAxis === "x") {
-      mesh.position.set(start.x + mid, segBottom + segH / 2 + 0.12, start.z);
-    } else {
-      mesh.position.set(start.x, segBottom + segH / 2 + 0.12, start.z + mid);
-    }
-    villaGroup.add(mesh);
-  };
-
-  let cursor = 0;
-  sorted.forEach((op) => {
-    if (op.offset > cursor) {
-      placeBox(cursor, op.offset - cursor, 0, wallHeight, material);
-    }
-    const sill = op.type === "window" ? Math.min(op.sill, wallHeight - 0.2) : 0;
-    const head = Math.min(sill + op.height, wallHeight);
-
-    // Sill wall below window
-    if (sill > 0) {
-      placeBox(op.offset, op.width, 0, sill, material);
-    }
-    // Lintel above door/window
-    if (head < wallHeight) {
-      placeBox(op.offset, op.width, head, wallHeight - head, material);
-    }
-    // Glazing pane for windows
-    if (op.type === "window" && head > sill) {
-      const paneGeom =
-        alongAxis === "x"
-          ? new THREE.BoxGeometry(op.width, head - sill, 0.04)
-          : new THREE.BoxGeometry(0.04, head - sill, op.width);
-      const pane = new THREE.Mesh(paneGeom, glassMat);
-      const mid = op.offset + op.width / 2;
-      if (alongAxis === "x") {
-        pane.position.set(start.x + mid, sill + (head - sill) / 2 + 0.12, start.z);
-      } else {
-        pane.position.set(start.x, sill + (head - sill) / 2 + 0.12, start.z + mid);
-      }
-      villaGroup.add(pane);
-    }
-    cursor = op.offset + op.width;
-  });
-
-  if (cursor < length) {
-    placeBox(cursor, length - cursor, 0, wallHeight, material);
-  }
-}
 
 function rebuild3DScene() {
   while (villaGroup.children.length > 0) {
     villaGroup.remove(villaGroup.children[0]);
   }
   const wallHeight = state.cutaway ? state.ceilingHeight * 0.45 : state.ceilingHeight;
-  const wallThickness = 0.22;
   const glassMat = new THREE.MeshStandardMaterial({
     color: 0x38bdf8,
     transparent: true,
@@ -351,70 +349,76 @@ function rebuild3DScene() {
     roughness: 0.1
   });
 
-  state.rooms.forEach((room) => {
-    const isSelected = room.id === state.selectedId;
-    const cx = room.x + room.w / 2;
-    const cz = room.y + room.d / 2;
-
-    const tileHex = state.catalog.tiles[room.tileSku]?.hex || "#f8fafc";
-    const paintHex = state.catalog.paints[room.paintSku]?.hex || "#ffffff";
-
-    const floorMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(room.w, 0.12, room.d),
+  // Render floor slabs
+  state.floors.forEach((f) => {
+    const isSel = state.selected.kind === "floor" && state.selected.id === f.id;
+    const tileHex = state.catalog.tiles[f.tileSku]?.hex || "#f8fafc";
+    const slab = new THREE.Mesh(
+      new THREE.BoxGeometry(f.w, 0.12, f.d),
       new THREE.MeshStandardMaterial({
-        color: isSelected ? 0xf59e0b : new THREE.Color(tileHex),
+        color: isSel ? 0xf59e0b : new THREE.Color(tileHex),
         roughness: 0.45
       })
     );
-    floorMesh.position.set(cx, 0.06, cz);
-    villaGroup.add(floorMesh);
+    slab.position.set(f.x + f.w / 2, 0.06, f.y + f.d / 2);
+    villaGroup.add(slab);
+  });
 
+  // Render each wall segment with its exact doors & windows
+  state.walls.forEach((w) => {
+    const len = wallLength(w);
+    if (len < 0.05) return;
+
+    const isSel = state.selected.kind === "wall" && state.selected.id === w.id;
+    const paintHex = state.catalog.paints[w.paintSku]?.hex || "#ffffff";
     const wallMat = new THREE.MeshStandardMaterial({
-      color: isSelected ? 0xfde68a : new THREE.Color(paintHex),
+      color: isSel ? 0xfbbf24 : new THREE.Color(paintHex),
       roughness: 0.85
     });
 
-    const ops = room.openings || [];
-    addWallWithOpenings({
-      start: { x: room.x, z: room.y },
-      alongAxis: "x",
-      length: room.w,
-      wallHeight,
-      wallThickness,
-      openings: ops.filter((o) => o.wall === "north"),
-      material: wallMat,
-      glassMat
+    const holder = new THREE.Group();
+    holder.position.set(w.x1, 0.12, w.y1);
+    holder.rotation.y = -wallAngle(w);
+
+    const addSeg = (segOffset, segLen, segBottom, segH, mat) => {
+      if (segLen <= 0.005 || segH <= 0.005) return;
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(segLen, segH, w.thickness), mat);
+      mesh.position.set(segOffset + segLen / 2, segBottom + segH / 2, 0);
+      holder.add(mesh);
+    };
+
+    const sortedOps = [...(w.openings || [])]
+      .map((op) => {
+        const off = Math.max(0.05, Math.min(len - 0.25, op.offset));
+        const wid = Math.max(0.25, Math.min(len - off - 0.05, op.width));
+        return { ...op, offset: off, width: wid };
+      })
+      .sort((a, b) => a.offset - b.offset);
+
+    let cursor = 0;
+    sortedOps.forEach((op) => {
+      if (op.offset > cursor) {
+        addSeg(cursor, op.offset - cursor, 0, wallHeight, wallMat);
+      }
+      const sill = op.type === "window" ? Math.min(op.sill, wallHeight - 0.15) : 0;
+      const head = Math.min(sill + op.height, wallHeight);
+
+      if (sill > 0) addSeg(op.offset, op.width, 0, sill, wallMat);
+      if (head < wallHeight) addSeg(op.offset, op.width, head, wallHeight - head, wallMat);
+
+      if (op.type === "window" && head > sill) {
+        const pane = new THREE.Mesh(new THREE.BoxGeometry(op.width, head - sill, 0.04), glassMat);
+        pane.position.set(op.offset + op.width / 2, sill + (head - sill) / 2, 0);
+        holder.add(pane);
+      }
+      cursor = op.offset + op.width;
     });
-    addWallWithOpenings({
-      start: { x: room.x, z: room.y + room.d },
-      alongAxis: "x",
-      length: room.w,
-      wallHeight,
-      wallThickness,
-      openings: ops.filter((o) => o.wall === "south"),
-      material: wallMat,
-      glassMat
-    });
-    addWallWithOpenings({
-      start: { x: room.x, z: room.y },
-      alongAxis: "z",
-      length: room.d,
-      wallHeight,
-      wallThickness,
-      openings: ops.filter((o) => o.wall === "west"),
-      material: wallMat,
-      glassMat
-    });
-    addWallWithOpenings({
-      start: { x: room.x + room.w, z: room.y },
-      alongAxis: "z",
-      length: room.d,
-      wallHeight,
-      wallThickness,
-      openings: ops.filter((o) => o.wall === "east"),
-      material: wallMat,
-      glassMat
-    });
+
+    if (cursor < len) {
+      addSeg(cursor, len - cursor, 0, wallHeight, wallMat);
+    }
+
+    villaGroup.add(holder);
   });
 }
 
@@ -424,86 +428,75 @@ function animate3D() {
 }
 animate3D();
 
-// --- BOQ & CATALOG CALCULATIONS ---
-function computeRoomBOQ(room) {
-  const areaSqm = room.w * room.d;
-  const perimeterM = 2 * (room.w + room.d);
-  const ops = room.openings || [];
-  const openingsSqm = ops.reduce((sum, op) => sum + op.width * op.height, 0);
+// --- BOQ CALCULATIONS ---
+function computeWallBOQ(w) {
+  const len = wallLength(w);
+  const grossArea = len * state.ceilingHeight;
+  const ops = w.openings || [];
+  const openingsArea = ops.reduce((sum, op) => sum + op.width * op.height, 0);
   const doorCount = ops.filter((o) => o.type === "door").length;
   const windowCount = ops.filter((o) => o.type === "window").length;
 
-  const tileSkuObj = state.catalog.tiles[room.tileSku] || state.catalog.tiles.porcelain;
-  const paintSkuObj = state.catalog.paints[room.paintSku] || state.catalog.paints.matte;
+  const netOneSide = Math.max(0, grossArea - openingsArea);
+  const netPaintArea = netOneSide * (w.paintSides || 1);
+  const paintLiters = (netPaintArea * state.paintCoats) / Math.max(1, state.paintCoverage);
 
-  const tileWithWastageSqm = areaSqm * (1 + state.tileWastage / 100);
-  const netWallSqm = Math.max(0, perimeterM * state.ceilingHeight - openingsSqm);
-  const paintLiters = (netWallSqm * state.paintCoats) / Math.max(1, state.paintCoverage);
+  const wallTypeObj = state.catalog.wallTypes[w.wallType] || state.catalog.wallTypes.structural;
+  const paintSkuObj = state.catalog.paints[w.paintSku] || state.catalog.paints.matte;
 
-  const tileCost = tileWithWastageSqm * tileSkuObj.price;
+  const structureCost = netOneSide * wallTypeObj.price;
   const paintCost = paintLiters * paintSkuObj.price;
-
-  const mep = room.mep || { sockets: 0, lights: 0, water: 0 };
-  const mepAndOpeningsCost =
-    mep.sockets * state.catalog.mep.sockets.price +
-    mep.lights * state.catalog.mep.lights.price +
-    mep.water * state.catalog.mep.water.price +
+  const openingsCost =
     doorCount * state.catalog.mep.doorUnit.price +
     windowCount * state.catalog.mep.windowUnit.price;
 
-  const roomCost = tileCost + paintCost + mepAndOpeningsCost;
-
   return {
-    areaSqm,
-    openingsSqm,
+    len,
+    grossArea,
+    openingsArea,
+    netPaintArea,
+    paintLiters,
     doorCount,
     windowCount,
-    tileSkuObj,
+    wallTypeObj,
     paintSkuObj,
-    tileWithWastageSqm,
-    netWallSqm,
-    paintLiters,
-    tileCost,
+    structureCost,
     paintCost,
-    mepAndOpeningsCost,
-    roomCost
+    openingsCost,
+    totalCost: structureCost + paintCost + openingsCost
   };
 }
 
+function computeFloorBOQ(f) {
+  const area = f.w * f.d;
+  const tileWithWastage = area * (1 + state.tileWastage / 100);
+  const tileSkuObj = state.catalog.tiles[f.tileSku] || state.catalog.tiles.porcelain;
+  const tileCost = tileWithWastage * tileSkuObj.price;
+  const mepCost =
+    (f.sockets || 0) * state.catalog.mep.sockets.price +
+    (f.lights || 0) * state.catalog.mep.lights.price +
+    (f.water || 0) * state.catalog.mep.water.price;
+  return { area, tileWithWastage, tileSkuObj, tileCost, mepCost, totalCost: tileCost + mepCost };
+}
+
 function renderCatalogEditors() {
-  const tileDiv = document.getElementById("tileCatalogInputs");
-  const paintDiv = document.getElementById("paintCatalogInputs");
-  const mepDiv = document.getElementById("mepCatalogInputs");
+  const bindGroup = (elId, catKey, step) => {
+    const container = document.getElementById(elId);
+    container.innerHTML = Object.entries(state.catalog[catKey])
+      .map(
+        ([k, item]) => `
+        <label class="db-row">
+          <span>${item.name}</span>
+          <input type="number" step="${step}" min="0" data-cat="${catKey}" data-key="${k}" value="${item.price}" />
+        </label>`
+      )
+      .join("");
+  };
 
-  tileDiv.innerHTML = Object.entries(state.catalog.tiles)
-    .map(
-      ([key, item]) => `
-      <label class="db-row">
-        <span>${item.name}</span>
-        <input type="number" step="1" min="0" data-cat="tiles" data-key="${key}" value="${item.price}" />
-      </label>`
-    )
-    .join("");
-
-  paintDiv.innerHTML = Object.entries(state.catalog.paints)
-    .map(
-      ([key, item]) => `
-      <label class="db-row">
-        <span>${item.name}</span>
-        <input type="number" step="1" min="0" data-cat="paints" data-key="${key}" value="${item.price}" />
-      </label>`
-    )
-    .join("");
-
-  mepDiv.innerHTML = Object.entries(state.catalog.mep)
-    .map(
-      ([key, item]) => `
-      <label class="db-row">
-        <span>${item.name}</span>
-        <input type="number" step="5" min="0" data-cat="mep" data-key="${key}" value="${item.price}" />
-      </label>`
-    )
-    .join("");
+  bindGroup("wallCatalogInputs", "wallTypes", 5);
+  bindGroup("paintCatalogInputs", "paints", 1);
+  bindGroup("tileCatalogInputs", "tiles", 5);
+  bindGroup("mepCatalogInputs", "mep", 5);
 
   document.querySelectorAll("#tab-boq .db-row input").forEach((inp) => {
     inp.addEventListener("input", (e) => {
@@ -516,66 +509,82 @@ function renderCatalogEditors() {
 }
 
 function renderBOQ() {
-  boqList.innerHTML = "";
-  let totalTile = 0;
-  let totalPaint = 0;
-  let totalMep = 0;
-  let totalCost = 0;
+  const wallsContainer = document.getElementById("boqWallsList");
+  const floorsContainer = document.getElementById("boqFloorsList");
+  wallsContainer.innerHTML = "";
+  floorsContainer.innerHTML = "";
 
-  state.rooms.forEach((room) => {
-    const b = computeRoomBOQ(room);
-    totalTile += b.tileWithWastageSqm;
-    totalPaint += b.paintLiters;
-    totalMep += b.mepAndOpeningsCost;
-    totalCost += b.roomCost;
+  let totalLen = 0;
+  let totalNetPaintArea = 0;
+  let totalPaintLiters = 0;
+  let totalTileArea = 0;
+  let grandTotal = 0;
 
-    const mep = room.mep || { sockets: 0, lights: 0, water: 0 };
+  state.walls.forEach((w) => {
+    const b = computeWallBOQ(w);
+    totalLen += b.len;
+    totalNetPaintArea += b.netPaintArea;
+    totalPaintLiters += b.paintLiters;
+    grandTotal += b.totalCost;
+
+    const isSel = state.selected.kind === "wall" && state.selected.id === w.id;
     const card = document.createElement("div");
-    card.className = `boq-card ${room.id === state.selectedId ? "active" : ""}`;
+    card.className = `boq-card ${isSel ? "active" : ""}`;
     card.innerHTML = `
       <div class="boq-card-top">
-        <span>${room.name}</span>
-        <span>${b.roomCost.toFixed(0)} &euro;</span>
+        <span>${w.label}</span>
+        <span>${b.totalCost.toFixed(0)} &euro;</span>
       </div>
       <div class="boq-card-metrics">
-        <span>Floor: ${room.w.toFixed(1)}m &times; ${room.d.toFixed(1)}m (${b.areaSqm.toFixed(1)} m&sup2;)</span>
-        <span>Tile (${b.tileSkuObj.name}): ${b.tileWithWastageSqm.toFixed(1)} m&sup2; (${b.tileCost.toFixed(0)} &euro;)</span>
-        <span>Paint (${b.paintSkuObj.name}): ${b.paintLiters.toFixed(1)} L (${b.netWallSqm.toFixed(1)} m&sup2; net, ${b.paintCost.toFixed(0)} &euro;)</span>
-        <span>Openings &amp; MEP: ${b.doorCount}D / ${b.windowCount}W, ${mep.sockets} soc, ${mep.lights} lgt, ${mep.water} H2O (${b.mepAndOpeningsCost.toFixed(0)} &euro;)</span>
+        <span>Length: ${b.len.toFixed(2)} m &times; Thick: ${w.thickness.toFixed(2)} m</span>
+        <span>Structure (${b.wallTypeObj.name}): ${b.structureCost.toFixed(0)} &euro;</span>
+        <span>Paint (${b.paintSkuObj.name}, ${w.paintSides} side${w.paintSides > 1 ? "s" : ""}): ${b.paintLiters.toFixed(1)} L (${b.paintCost.toFixed(0)} &euro;)</span>
+        <span>Openings: ${b.doorCount} Door(s), ${b.windowCount} Win(s) (${b.openingsCost.toFixed(0)} &euro;)</span>
       </div>
     `;
     card.addEventListener("click", () => {
-      state.selectedId = room.id;
+      state.selected = { kind: "wall", id: w.id };
       renderAll();
     });
-    boqList.appendChild(card);
+    wallsContainer.appendChild(card);
   });
 
-  document.getElementById("totalTileArea").textContent = `${totalTile.toFixed(1)} m\u00B2`;
-  document.getElementById("totalPaintLiters").textContent = `${totalPaint.toFixed(1)} L`;
-  document.getElementById("totalMepCost").textContent = `${totalMep.toFixed(0)} \u20AC`;
-  document.getElementById("grandTotalCost").textContent = `${totalCost.toFixed(0)} \u20AC`;
+  state.floors.forEach((f) => {
+    const b = computeFloorBOQ(f);
+    totalTileArea += b.tileWithWastage;
+    grandTotal += b.totalCost;
+
+    const isSel = state.selected.kind === "floor" && state.selected.id === f.id;
+    const card = document.createElement("div");
+    card.className = `boq-card ${isSel ? "active" : ""}`;
+    card.innerHTML = `
+      <div class="boq-card-top">
+        <span>${f.name}</span>
+        <span>${b.totalCost.toFixed(0)} &euro;</span>
+      </div>
+      <div class="boq-card-metrics">
+        <span>Zone: ${f.w.toFixed(2)} m &times; ${f.d.toFixed(2)} m (${b.area.toFixed(2)} m&sup2;)</span>
+        <span>Tiles (${b.tileSkuObj.name}): ${b.tileWithWastage.toFixed(2)} m&sup2; (${b.tileCost.toFixed(0)} &euro;)</span>
+        <span>MEP: ${f.sockets} soc, ${f.lights} lgt, ${f.water} H2O (${b.mepCost.toFixed(0)} &euro;)</span>
+      </div>
+    `;
+    card.addEventListener("click", () => {
+      state.selected = { kind: "floor", id: f.id };
+      renderAll();
+    });
+    floorsContainer.appendChild(card);
+  });
+
+  document.getElementById("totalWallSummary").textContent = `${totalLen.toFixed(2)} m / ${totalNetPaintArea.toFixed(1)} m\u00B2`;
+  document.getElementById("totalPaintLiters").textContent = `${totalPaintLiters.toFixed(1)} L`;
+  document.getElementById("totalTileArea").textContent = `${totalTileArea.toFixed(2)} m\u00B2`;
+  document.getElementById("grandTotalCost").textContent = `${grandTotal.toFixed(0)} \u20AC`;
 }
 
-// --- 2D OVERLAY, RESIZE HANDLES & OPENINGS ---
-function getResizeHandles(room) {
-  const s = state.pxPerMeter;
-  const x = room.x * s;
-  const y = room.y * s;
-  const w = room.w * s;
-  const d = room.d * s;
-  return [
-    { id: "nw", x, y },
-    { id: "ne", x: x + w, y },
-    { id: "se", x: x + w, y: y + d },
-    { id: "sw", x, y: y + d },
-    { id: "e", x: x + w, y: y + d / 2 },
-    { id: "s", x: x + w / 2, y: y + d }
-  ];
-}
-
+// --- 2D RENDERING (WALLS, THICKNESS, OPENINGS, FLOOR ZONES) ---
 function draw2DPlan() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const s = state.pxPerMeter;
 
   if (bgImage) {
     ctx.save();
@@ -584,257 +593,370 @@ function draw2DPlan() {
     ctx.restore();
   }
 
-  // 1m grid
-  ctx.strokeStyle = "#e5e7eb";
-  ctx.lineWidth = 1;
-  for (let x = 0; x <= canvas.width; x += state.pxPerMeter) {
+  // 1m major grid & 0.5m sub-grid
+  for (let x = 0; x <= canvas.width; x += s / 2) {
+    const isMajor = Math.abs((x / s) % 1) < 0.01;
+    ctx.strokeStyle = isMajor ? "#e2e8f0" : "#f1f5f9";
+    ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(x, 0);
     ctx.lineTo(x, canvas.height);
     ctx.stroke();
   }
-  for (let y = 0; y <= canvas.height; y += state.pxPerMeter) {
+  for (let y = 0; y <= canvas.height; y += s / 2) {
+    const isMajor = Math.abs((y / s) % 1) < 0.01;
+    ctx.strokeStyle = isMajor ? "#e2e8f0" : "#f1f5f9";
+    ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0, y);
     ctx.lineTo(canvas.width, y);
     ctx.stroke();
   }
 
-  state.rooms.forEach((room) => {
-    const s = state.pxPerMeter;
-    const px = room.x * s;
-    const py = room.y * s;
-    const pw = room.w * s;
-    const pd = room.d * s;
-    const isSelected = room.id === state.selectedId;
+  // 1. Draw Floor Zones underneath walls
+  state.floors.forEach((f) => {
+    const isSel = state.selected.kind === "floor" && state.selected.id === f.id;
+    ctx.fillStyle = isSel ? "rgba(254, 243, 199, 0.55)" : "rgba(219, 234, 254, 0.35)";
+    ctx.fillRect(f.x * s, f.y * s, f.w * s, f.d * s);
+    ctx.strokeStyle = isSel ? "#d97706" : "#94a3b8";
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = isSel ? 2 : 1;
+    ctx.strokeRect(f.x * s, f.y * s, f.w * s, f.d * s);
+    ctx.setLineDash([]);
 
-    ctx.fillStyle = room.color || "rgba(219, 234, 254, 0.72)";
-    ctx.fillRect(px, py, pw, pd);
+    ctx.fillStyle = "#475569";
+    ctx.font = "600 11px sans-serif";
+    ctx.fillText(`${f.name} (${(f.w * f.d).toFixed(2)} m²)`, f.x * s + 8, f.y * s + 16);
+  });
 
-    ctx.lineWidth = isSelected ? 2.5 : 1.5;
-    ctx.strokeStyle = isSelected ? "#d97706" : "#334155";
-    ctx.strokeRect(px, py, pw, pd);
+  // 2. Draw Wall Segments with exact thickness & openings
+  state.walls.forEach((w) => {
+    const len = wallLength(w);
+    if (len < 0.01) return;
+    const ang = wallAngle(w);
+    const isSel = state.selected.kind === "wall" && state.selected.id === w.id;
+    const thickPx = Math.max(4, w.thickness * s);
 
-    // Draw doors & windows along walls
-    (room.openings || []).forEach((op) => {
-      const opW = op.width * s;
-      const opOff = op.offset * s;
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = op.type === "door" ? "#dc2626" : "#0284c7";
-      ctx.beginPath();
-      if (op.wall === "north") {
-        ctx.moveTo(px + opOff, py);
-        ctx.lineTo(px + Math.min(pw, opOff + opW), py);
-      } else if (op.wall === "south") {
-        ctx.moveTo(px + opOff, py + pd);
-        ctx.lineTo(px + Math.min(pw, opOff + opW), py + pd);
-      } else if (op.wall === "west") {
-        ctx.moveTo(px, py + opOff);
-        ctx.lineTo(px, py + Math.min(pd, opOff + opW));
-      } else if (op.wall === "east") {
-        ctx.moveTo(px + pw, py + opOff);
-        ctx.lineTo(px + pw, py + Math.min(pd, opOff + opW));
+    ctx.save();
+    ctx.translate(w.x1 * s, w.y1 * s);
+    ctx.rotate(ang);
+
+    // Wall body
+    ctx.fillStyle = isSel ? "#f59e0b" : w.wallType === "structural" ? "#334155" : "#64748b";
+    ctx.fillRect(0, -thickPx / 2, len * s, thickPx);
+
+    // Openings on this wall
+    (w.openings || []).forEach((op) => {
+      const ox = op.offset * s;
+      const ow = op.width * s;
+      // Clear wall gap
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(ox, -thickPx / 2 - 1, ow, thickPx + 2);
+
+      if (op.type === "door") {
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 1.75;
+        // Door leaf
+        ctx.beginPath();
+        ctx.moveTo(ox, -thickPx / 2);
+        ctx.lineTo(ox, -thickPx / 2 - ow);
+        ctx.stroke();
+        // Swing arc
+        ctx.beginPath();
+        ctx.arc(ox, -thickPx / 2, ow, -Math.PI / 2, 0);
+        ctx.stroke();
+      } else {
+        // Window glazing lines
+        ctx.strokeStyle = "#0284c7";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(ox, -thickPx / 2, ow, thickPx);
+        ctx.beginPath();
+        ctx.moveTo(ox, 0);
+        ctx.lineTo(ox + ow, 0);
+        ctx.stroke();
       }
-      ctx.stroke();
     });
 
-    ctx.fillStyle = "#0f172a";
-    ctx.font = "600 12px sans-serif";
-    ctx.fillText(room.name, px + 8, py + 18);
-    ctx.font = "11px sans-serif";
-    ctx.fillStyle = "#475569";
-    ctx.fillText(`${room.w.toFixed(1)}m × ${room.d.toFixed(1)}m (${(room.w * room.d).toFixed(1)} m²)`, px + 8, py + 34);
+    // Length dimension label
+    ctx.fillStyle = isSel ? "#b45309" : "#0f172a";
+    ctx.font = "600 11px sans-serif";
+    ctx.fillText(`${len.toFixed(2)}m`, (len * s) / 2 - 16, -thickPx / 2 - 6);
 
-    if (isSelected) {
-      getResizeHandles(room).forEach((h) => {
+    ctx.restore();
+
+    // Endpoint handles for selected wall
+    if (isSel) {
+      [
+        { x: w.x1 * s, y: w.y1 * s },
+        { x: w.x2 * s, y: w.y2 * s }
+      ].forEach((pt) => {
         ctx.fillStyle = "#ffffff";
         ctx.strokeStyle = "#d97706";
-        ctx.lineWidth = 2;
-        ctx.fillRect(h.x - 4.5, h.y - 4.5, 9, 9);
-        ctx.strokeRect(h.x - 4.5, h.y - 4.5, 9, 9);
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
       });
     }
   });
 
-  // Draw active calibration line
-  if (interaction && interaction.mode === "calibrate") {
+  // 3. Draw active preview line (new wall or calibration)
+  if (interaction && (interaction.mode === "drawWall" || interaction.mode === "calibrate")) {
     ctx.save();
-    ctx.strokeStyle = "#1d4ed8";
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = interaction.mode === "drawWall" ? "#d97706" : "#1d4ed8";
+    ctx.lineWidth = 3;
     ctx.setLineDash([6, 4]);
     ctx.beginPath();
     ctx.moveTo(interaction.startPx, interaction.startPy);
     ctx.lineTo(interaction.endPx, interaction.endPy);
     ctx.stroke();
+
+    const distM = Math.hypot(interaction.endPx - interaction.startPx, interaction.endPy - interaction.startPy) / s;
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "700 12px sans-serif";
+    ctx.fillText(`${distM.toFixed(2)} m`, (interaction.startPx + interaction.endPx) / 2 + 8, (interaction.startPy + interaction.endPy) / 2 - 8);
     ctx.restore();
   }
 }
 
-function renderRoomEditor() {
-  const room = state.rooms.find((r) => r.id === state.selectedId);
-  deleteRoomBtn.disabled = state.rooms.length <= 1;
+// --- INSPECTOR EDITOR ---
+function renderInspector() {
+  deleteElementBtn.disabled = false;
 
-  if (!room) {
-    roomEditorFields.innerHTML = `<p class="small-muted">No room selected.</p>`;
-    openingsList.innerHTML = "";
-    mepEditorFields.innerHTML = "";
-    return;
-  }
+  if (state.selected.kind === "wall") {
+    const w = state.walls.find((item) => item.id === state.selected.id);
+    if (!w) {
+      elementEditorFields.innerHTML = `<p class="small-muted">Select a wall or floor zone.</p>`;
+      openingsSection.classList.add("hidden");
+      return;
+    }
 
-  const tileOptions = Object.entries(state.catalog.tiles)
-    .map(([k, v]) => `<option value="${k}" ${room.tileSku === k ? "selected" : ""}>${v.name}</option>`)
-    .join("");
-  const paintOptions = Object.entries(state.catalog.paints)
-    .map(([k, v]) => `<option value="${k}" ${room.paintSku === k ? "selected" : ""}>${v.name}</option>`)
-    .join("");
+    inspectorTitle.textContent = "Selected Wall Segment";
+    openingsSection.classList.remove("hidden");
+    deleteElementBtn.disabled = state.walls.length <= 1;
 
-  roomEditorFields.innerHTML = `
-    <label class="editor-field">
-      Room Name
-      <input type="text" id="edName" value="${room.name}" />
-    </label>
-    <div class="two-col-inputs">
+    const len = wallLength(w);
+    const typeOpts = Object.entries(state.catalog.wallTypes)
+      .map(([k, v]) => `<option value="${k}" ${w.wallType === k ? "selected" : ""}>${v.name}</option>`)
+      .join("");
+    const paintOpts = Object.entries(state.catalog.paints)
+      .map(([k, v]) => `<option value="${k}" ${w.paintSku === k ? "selected" : ""}>${v.name}</option>`)
+      .join("");
+
+    elementEditorFields.innerHTML = `
       <label class="editor-field">
-        Width (m)
-        <input type="number" id="edW" step="0.5" min="1" max="18" value="${room.w}" />
+        Wall Label
+        <input type="text" id="edWallLabel" value="${w.label}" />
       </label>
-      <label class="editor-field">
-        Depth (m)
-        <input type="number" id="edD" step="0.5" min="1" max="18" value="${room.d}" />
-      </label>
-    </div>
-    <div class="two-col-inputs">
-      <label class="editor-field">
-        Floor Tile SKU
-        <select id="edTileSku">${tileOptions}</select>
-      </label>
+      <div class="two-col-inputs">
+        <label class="editor-field">
+          Length (m)
+          <input type="number" id="edWallLen" step="0.01" min="0.20" max="30" value="${len.toFixed(2)}" />
+        </label>
+        <label class="editor-field">
+          Thickness (m)
+          <input type="number" id="edWallThick" step="0.01" min="0.05" max="0.80" value="${w.thickness.toFixed(2)}" />
+        </label>
+      </div>
+      <div class="two-col-inputs">
+        <label class="editor-field">
+          Wall Type
+          <select id="edWallType">${typeOpts}</select>
+        </label>
+        <label class="editor-field">
+          Painted Faces
+          <select id="edPaintSides">
+            <option value="1" ${w.paintSides === 1 ? "selected" : ""}>1 Side (Exterior)</option>
+            <option value="2" ${w.paintSides === 2 ? "selected" : ""}>2 Sides (Partition)</option>
+          </select>
+        </label>
+      </div>
       <label class="editor-field">
         Wall Paint SKU
-        <select id="edPaintSku">${paintOptions}</select>
+        <select id="edWallPaint">${paintOpts}</select>
       </label>
-    </div>
-  `;
+    `;
 
-  document.getElementById("edName").addEventListener("input", (e) => {
-    room.name = e.target.value;
-    saveState();
-    draw2DPlan();
-    renderBOQ();
-  });
-  document.getElementById("edW").addEventListener("input", (e) => {
-    room.w = Math.max(1, parseFloat(e.target.value) || 1);
-    renderAll();
-  });
-  document.getElementById("edD").addEventListener("input", (e) => {
-    room.d = Math.max(1, parseFloat(e.target.value) || 1);
-    renderAll();
-  });
-  document.getElementById("edTileSku").addEventListener("change", (e) => {
-    room.tileSku = e.target.value;
-    renderAll();
-  });
-  document.getElementById("edPaintSku").addEventListener("change", (e) => {
-    room.paintSku = e.target.value;
-    renderAll();
-  });
-
-  // Render Openings list
-  const ops = room.openings || [];
-  openingsList.innerHTML =
-    ops.length === 0
-      ? `<p class="small-muted">No doors or windows on this room.</p>`
-      : ops
-          .map(
-            (op) => `
-      <div class="opening-chip" data-op-id="${op.id}">
-        <strong>${op.type === "door" ? "Door" : "Win"}</strong>
-        <select class="op-wall">
-          <option value="north" ${op.wall === "north" ? "selected" : ""}>N</option>
-          <option value="south" ${op.wall === "south" ? "selected" : ""}>S</option>
-          <option value="east" ${op.wall === "east" ? "selected" : ""}>E</option>
-          <option value="west" ${op.wall === "west" ? "selected" : ""}>W</option>
-        </select>
-        <label>W:<input type="number" class="op-width" step="0.1" min="0.4" max="5" value="${op.width}" /></label>
-        <label>Pos:<input type="number" class="op-offset" step="0.2" min="0" max="12" value="${op.offset}" /></label>
-        <button class="icon-del" title="Remove">&times;</button>
-      </div>`
-          )
-          .join("");
-
-  openingsList.querySelectorAll(".opening-chip").forEach((row) => {
-    const opId = row.dataset.opId;
-    const opObj = ops.find((o) => o.id === opId);
-    row.querySelector(".op-wall").addEventListener("change", (e) => {
-      opObj.wall = e.target.value;
-      renderAll();
-    });
-    row.querySelector(".op-width").addEventListener("input", (e) => {
-      opObj.width = Math.max(0.4, parseFloat(e.target.value) || 0.8);
-      renderAll();
-    });
-    row.querySelector(".op-offset").addEventListener("input", (e) => {
-      opObj.offset = Math.max(0, parseFloat(e.target.value) || 0);
-      renderAll();
-    });
-    row.querySelector(".icon-del").addEventListener("click", () => {
-      room.openings = room.openings.filter((o) => o.id !== opId);
-      renderAll();
-    });
-  });
-
-  // Render MEP inputs
-  const mep = room.mep || (room.mep = { sockets: 0, lights: 0, water: 0 });
-  mepEditorFields.innerHTML = `
-    <label class="editor-field">
-      Sockets
-      <input type="number" id="edSockets" min="0" max="40" value="${mep.sockets}" />
-    </label>
-    <label class="editor-field">
-      Light Points
-      <input type="number" id="edLights" min="0" max="30" value="${mep.lights}" />
-    </label>
-    <label class="editor-field">
-      Water Points
-      <input type="number" id="edWater" min="0" max="20" value="${mep.water}" />
-    </label>
-  `;
-  ["edSockets", "edLights", "edWater"].forEach((id) => {
-    document.getElementById(id).addEventListener("input", () => {
-      room.mep = {
-        sockets: Math.max(0, parseInt(document.getElementById("edSockets").value, 10) || 0),
-        lights: Math.max(0, parseInt(document.getElementById("edLights").value, 10) || 0),
-        water: Math.max(0, parseInt(document.getElementById("edWater").value, 10) || 0)
-      };
+    document.getElementById("edWallLabel").addEventListener("input", (e) => {
+      w.label = e.target.value;
       saveState();
       renderBOQ();
     });
-  });
+    document.getElementById("edWallLen").addEventListener("input", (e) => {
+      const newLen = Math.max(0.2, parseFloat(e.target.value) || 0.2);
+      const ang = wallAngle(w);
+      w.x2 = Number((w.x1 + Math.cos(ang) * newLen).toFixed(2));
+      w.y2 = Number((w.y1 + Math.sin(ang) * newLen).toFixed(2));
+      renderAll();
+    });
+    document.getElementById("edWallThick").addEventListener("input", (e) => {
+      w.thickness = Math.max(0.05, parseFloat(e.target.value) || 0.1);
+      renderAll();
+    });
+    document.getElementById("edWallType").addEventListener("change", (e) => {
+      w.wallType = e.target.value;
+      w.thickness = state.catalog.wallTypes[w.wallType].thickness;
+      renderAll();
+    });
+    document.getElementById("edPaintSides").addEventListener("change", (e) => {
+      w.paintSides = parseInt(e.target.value, 10);
+      renderAll();
+    });
+    document.getElementById("edWallPaint").addEventListener("change", (e) => {
+      w.paintSku = e.target.value;
+      renderAll();
+    });
+
+    // Render openings attached to this wall
+    const ops = w.openings || [];
+    openingsList.innerHTML =
+      ops.length === 0
+        ? `<p class="small-muted">No doors or windows on this wall.</p>`
+        : ops
+            .map(
+              (op) => `
+          <div class="opening-chip" data-op-id="${op.id}">
+            <div class="opening-chip-head">
+              <strong>${op.type === "door" ? "Door" : "Window"}</strong>
+              <button class="icon-del" title="Remove">&times;</button>
+            </div>
+            <div class="opening-chip-fields">
+              <label>Pos (m)<input type="number" class="op-offset" step="0.01" min="0" max="25" value="${op.offset.toFixed(2)}" /></label>
+              <label>Width (m)<input type="number" class="op-width" step="0.01" min="0.30" max="6" value="${op.width.toFixed(2)}" /></label>
+              <label>Height (m)<input type="number" class="op-height" step="0.01" min="0.40" max="4" value="${op.height.toFixed(2)}" /></label>
+            </div>
+          </div>`
+            )
+            .join("");
+
+    openingsList.querySelectorAll(".opening-chip").forEach((chip) => {
+      const opId = chip.dataset.opId;
+      const opObj = ops.find((o) => o.id === opId);
+      chip.querySelector(".op-offset").addEventListener("input", (e) => {
+        opObj.offset = Math.max(0, parseFloat(e.target.value) || 0);
+        renderAll();
+      });
+      chip.querySelector(".op-width").addEventListener("input", (e) => {
+        opObj.width = Math.max(0.3, parseFloat(e.target.value) || 0.8);
+        renderAll();
+      });
+      chip.querySelector(".op-height").addEventListener("input", (e) => {
+        opObj.height = Math.max(0.4, parseFloat(e.target.value) || 2.0);
+        renderAll();
+      });
+      chip.querySelector(".icon-del").addEventListener("click", () => {
+        w.openings = w.openings.filter((o) => o.id !== opId);
+        renderAll();
+      });
+    });
+  } else if (state.selected.kind === "floor") {
+    const f = state.floors.find((item) => item.id === state.selected.id);
+    openingsSection.classList.add("hidden");
+    if (!f) return;
+
+    inspectorTitle.textContent = "Selected Floor Zone";
+    const tileOpts = Object.entries(state.catalog.tiles)
+      .map(([k, v]) => `<option value="${k}" ${f.tileSku === k ? "selected" : ""}>${v.name}</option>`)
+      .join("");
+
+    elementEditorFields.innerHTML = `
+      <label class="editor-field">
+        Zone Name
+        <input type="text" id="edFloorName" value="${f.name}" />
+      </label>
+      <div class="two-col-inputs">
+        <label class="editor-field">
+          Width (m)
+          <input type="number" id="edFloorW" step="0.05" min="0.5" max="25" value="${f.w.toFixed(2)}" />
+        </label>
+        <label class="editor-field">
+          Depth (m)
+          <input type="number" id="edFloorD" step="0.05" min="0.5" max="25" value="${f.d.toFixed(2)}" />
+        </label>
+      </div>
+      <label class="editor-field">
+        Floor Tile SKU
+        <select id="edFloorTile">${tileOpts}</select>
+      </label>
+      <div class="two-col-inputs">
+        <label class="editor-field">
+          Sockets
+          <input type="number" id="edFloorSoc" min="0" value="${f.sockets}" />
+        </label>
+        <label class="editor-field">
+          Light Points
+          <input type="number" id="edFloorLgt" min="0" value="${f.lights}" />
+        </label>
+      </div>
+      <label class="editor-field">
+        Water Points
+        <input type="number" id="edFloorH2O" min="0" value="${f.water}" />
+      </label>
+    `;
+
+    document.getElementById("edFloorName").addEventListener("input", (e) => {
+      f.name = e.target.value;
+      renderAll();
+    });
+    document.getElementById("edFloorW").addEventListener("input", (e) => {
+      f.w = Math.max(0.5, parseFloat(e.target.value) || 1);
+      renderAll();
+    });
+    document.getElementById("edFloorD").addEventListener("input", (e) => {
+      f.d = Math.max(0.5, parseFloat(e.target.value) || 1);
+      renderAll();
+    });
+    document.getElementById("edFloorTile").addEventListener("change", (e) => {
+      f.tileSku = e.target.value;
+      renderAll();
+    });
+    ["edFloorSoc", "edFloorLgt", "edFloorH2O"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => {
+        f.sockets = Math.max(0, parseInt(document.getElementById("edFloorSoc").value, 10) || 0);
+        f.lights = Math.max(0, parseInt(document.getElementById("edFloorLgt").value, 10) || 0);
+        f.water = Math.max(0, parseInt(document.getElementById("edFloorH2O").value, 10) || 0);
+        saveState();
+        renderBOQ();
+      });
+    });
+  }
 }
 
+// Add Door / Window to selected wall
 document.getElementById("addDoorBtn").addEventListener("click", () => {
-  const room = state.rooms.find((r) => r.id === state.selectedId);
-  if (!room) return;
-  room.openings = room.openings || [];
-  room.openings.push({ id: `op_${Date.now()}`, type: "door", wall: "south", offset: 1.0, width: 0.9, height: 2.1, sill: 0 });
+  if (state.selected.kind !== "wall") return;
+  const w = state.walls.find((item) => item.id === state.selected.id);
+  if (!w) return;
+  w.openings = w.openings || [];
+  const defaultOffset = Math.max(0.2, Number((wallLength(w) / 2 - 0.45).toFixed(2)));
+  w.openings.push({ id: `op_${Date.now()}`, type: "door", offset: defaultOffset, width: 0.90, height: 2.10, sill: 0.00 });
   renderAll();
 });
 
 document.getElementById("addWindowBtn").addEventListener("click", () => {
-  const room = state.rooms.find((r) => r.id === state.selectedId);
-  if (!room) return;
-  room.openings = room.openings || [];
-  room.openings.push({ id: `op_${Date.now()}`, type: "window", wall: "north", offset: 1.0, width: 1.4, height: 1.3, sill: 0.9 });
+  if (state.selected.kind !== "wall") return;
+  const w = state.walls.find((item) => item.id === state.selected.id);
+  if (!w) return;
+  w.openings = w.openings || [];
+  const defaultOffset = Math.max(0.2, Number((wallLength(w) / 2 - 0.60).toFixed(2)));
+  w.openings.push({ id: `op_${Date.now()}`, type: "window", offset: defaultOffset, width: 1.20, height: 1.30, sill: 0.90 });
   renderAll();
 });
 
-deleteRoomBtn.addEventListener("click", () => {
-  if (state.rooms.length <= 1) return;
-  state.rooms = state.rooms.filter((r) => r.id !== state.selectedId);
-  state.selectedId = state.rooms[0]?.id || null;
-  renderAll();
+deleteElementBtn.addEventListener("click", () => {
+  if (state.selected.kind === "wall" && state.walls.length > 1) {
+    state.walls = state.walls.filter((w) => w.id !== state.selected.id);
+    state.selected = { kind: "wall", id: state.walls[0].id };
+    renderAll();
+  } else if (state.selected.kind === "floor") {
+    state.floors = state.floors.filter((f) => f.id !== state.selected.id);
+    state.selected = { kind: "wall", id: state.walls[0].id };
+    renderAll();
+  }
 });
 
-// --- CANVAS POINTER INTERACTIONS (MOVE, RESIZE HANDLES, CALIBRATION) ---
+// --- CANVAS POINTER INTERACTIONS ---
 function getCanvasCoords(e) {
   const rect = canvas.getBoundingClientRect();
   const px = (e.clientX - rect.left) * (canvas.width / rect.width);
@@ -842,44 +964,106 @@ function getCanvasCoords(e) {
   return { px, py, mx: px / state.pxPerMeter, my: py / state.pxPerMeter };
 }
 
+function distToSegment(px, py, x1, y1, x2, y2) {
+  const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+  if (l2 === 0) return { dist: Math.hypot(px - x1, py - y1), t: 0 };
+  let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+  t = Math.max(0, Math.min(1, t));
+  return { dist: Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1))), t };
+}
+
 canvas.addEventListener("mousedown", (e) => {
   const { px, py, mx, my } = getCanvasCoords(e);
+  const s = state.pxPerMeter;
 
-  if (isCalibrating) {
+  if (toolMode === "calibrate") {
     interaction = { mode: "calibrate", startPx: px, startPy: py, endPx: px, endPy: py };
     draw2DPlan();
     return;
   }
 
-  // 1. Check resize handles of currently selected room
-  const selectedRoom = state.rooms.find((r) => r.id === state.selectedId);
-  if (selectedRoom) {
-    const hitHandle = getResizeHandles(selectedRoom).find(
-      (h) => Math.abs(px - h.x) <= 8 && Math.abs(py - h.y) <= 8
-    );
-    if (hitHandle) {
-      interaction = {
-        mode: "resize",
-        handle: hitHandle.id,
-        roomId: selectedRoom.id,
-        orig: { ...selectedRoom }
-      };
-      return;
+  if (toolMode === "drawWall") {
+    const snapped = snapPointToEndpoints(mx, my);
+    interaction = {
+      mode: "drawWall",
+      startMx: snapped.x,
+      startMy: snapped.y,
+      startPx: snapped.x * s,
+      startPy: snapped.y * s,
+      endPx: snapped.x * s,
+      endPy: snapped.y * s
+    };
+    draw2DPlan();
+    return;
+  }
+
+  // 1. Check endpoint handles or openings of currently selected wall
+  if (state.selected.kind === "wall") {
+    const selWall = state.walls.find((w) => w.id === state.selected.id);
+    if (selWall) {
+      if (Math.hypot(px - selWall.x1 * s, py - selWall.y1 * s) <= 9) {
+        interaction = { mode: "dragEndpoint", wallId: selWall.id, end: 1 };
+        return;
+      }
+      if (Math.hypot(px - selWall.x2 * s, py - selWall.y2 * s) <= 9) {
+        interaction = { mode: "dragEndpoint", wallId: selWall.id, end: 2 };
+        return;
+      }
+
+      // Check if clicking an opening on the selected wall to slide it
+      const { dist, t } = distToSegment(mx, my, selWall.x1, selWall.y1, selWall.x2, selWall.y2);
+      if (dist <= 0.35) {
+        const alongM = t * wallLength(selWall);
+        const hitOp = (selWall.openings || []).find(
+          (op) => alongM >= op.offset - 0.1 && alongM <= op.offset + op.width + 0.1
+        );
+        if (hitOp) {
+          interaction = {
+            mode: "slideOpening",
+            wallId: selWall.id,
+            opId: hitOp.id,
+            grabDelta: alongM - hitOp.offset
+          };
+          return;
+        }
+      }
     }
   }
 
-  // 2. Check room body hit
-  const hitRoom = [...state.rooms]
-    .reverse()
-    .find((r) => mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.d);
-
-  if (hitRoom) {
-    state.selectedId = hitRoom.id;
+  // 2. Hit-test any wall segment
+  let bestWall = null;
+  let bestDist = 0.35; // meters
+  for (const w of state.walls) {
+    const { dist } = distToSegment(mx, my, w.x1, w.y1, w.x2, w.y2);
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestWall = w;
+    }
+  }
+  if (bestWall) {
+    state.selected = { kind: "wall", id: bestWall.id };
     interaction = {
-      mode: "move",
-      roomId: hitRoom.id,
-      offsetX: mx - hitRoom.x,
-      offsetY: my - hitRoom.y
+      mode: "moveWall",
+      wallId: bestWall.id,
+      startMx: mx,
+      startMy: my,
+      orig: { x1: bestWall.x1, y1: bestWall.y1, x2: bestWall.x2, y2: bestWall.y2 }
+    };
+    renderAll();
+    return;
+  }
+
+  // 3. Hit-test floor zones
+  const hitFloor = [...state.floors]
+    .reverse()
+    .find((f) => mx >= f.x && mx <= f.x + f.w && my >= f.y && my <= f.y + f.d);
+  if (hitFloor) {
+    state.selected = { kind: "floor", id: hitFloor.id };
+    interaction = {
+      mode: "moveFloor",
+      floorId: hitFloor.id,
+      offsetX: mx - hitFloor.x,
+      offsetY: my - hitFloor.y
     };
     renderAll();
   }
@@ -888,6 +1072,7 @@ canvas.addEventListener("mousedown", (e) => {
 canvas.addEventListener("mousemove", (e) => {
   if (!interaction) return;
   const { px, py, mx, my } = getCanvasCoords(e);
+  const s = state.pxPerMeter;
 
   if (interaction.mode === "calibrate") {
     interaction.endPx = px;
@@ -896,48 +1081,75 @@ canvas.addEventListener("mousemove", (e) => {
     return;
   }
 
-  const room = state.rooms.find((r) => r.id === interaction.roomId);
-  if (!room) return;
-  const snap = (v) => Math.round(v * 2) / 2;
+  if (interaction.mode === "drawWall") {
+    const snapped = snapPointToEndpoints(mx, my);
+    interaction.endPx = snapped.x * s;
+    interaction.endPy = snapped.y * s;
+    draw2DPlan();
+    return;
+  }
 
-  if (interaction.mode === "move") {
-    room.x = Math.max(0, snap(mx - interaction.offsetX));
-    room.y = Math.max(0, snap(my - interaction.offsetY));
+  if (interaction.mode === "dragEndpoint") {
+    const w = state.walls.find((item) => item.id === interaction.wallId);
+    if (!w) return;
+    const snapped = snapPointToEndpoints(mx, my, w.id);
+    if (interaction.end === 1) {
+      w.x1 = snapped.x;
+      w.y1 = snapped.y;
+    } else {
+      w.x2 = snapped.x;
+      w.y2 = snapped.y;
+    }
     renderAll();
-  } else if (interaction.mode === "resize") {
-    const o = interaction.orig;
-    const h = interaction.handle;
-    if (h.includes("e")) room.w = Math.max(1, snap(mx - o.x));
-    if (h.includes("s")) room.d = Math.max(1, snap(my - o.y));
-    if (h.includes("w")) {
-      const right = o.x + o.w;
-      const newX = Math.max(0, Math.min(right - 1, snap(mx)));
-      room.x = newX;
-      room.w = right - newX;
-    }
-    if (h.includes("n")) {
-      const bottom = o.y + o.d;
-      const newY = Math.max(0, Math.min(bottom - 1, snap(my)));
-      room.y = newY;
-      room.d = bottom - newY;
-    }
+    return;
+  }
+
+  if (interaction.mode === "slideOpening") {
+    const w = state.walls.find((item) => item.id === interaction.wallId);
+    if (!w) return;
+    const op = (w.openings || []).find((o) => o.id === interaction.opId);
+    if (!op) return;
+    const { t } = distToSegment(mx, my, w.x1, w.y1, w.x2, w.y2);
+    const len = wallLength(w);
+    const rawOff = t * len - interaction.grabDelta;
+    op.offset = Number(Math.max(0.05, Math.min(len - op.width - 0.05, snapVal(rawOff))).toFixed(2));
+    renderAll();
+    return;
+  }
+
+  if (interaction.mode === "moveWall") {
+    const w = state.walls.find((item) => item.id === interaction.wallId);
+    if (!w) return;
+    const dx = Number(snapVal(mx - interaction.startMx).toFixed(2));
+    const dy = Number(snapVal(my - interaction.startMy).toFixed(2));
+    w.x1 = Number((interaction.orig.x1 + dx).toFixed(2));
+    w.y1 = Number((interaction.orig.y1 + dy).toFixed(2));
+    w.x2 = Number((interaction.orig.x2 + dx).toFixed(2));
+    w.y2 = Number((interaction.orig.y2 + dy).toFixed(2));
+    renderAll();
+    return;
+  }
+
+  if (interaction.mode === "moveFloor") {
+    const f = state.floors.find((item) => item.id === interaction.floorId);
+    if (!f) return;
+    f.x = Math.max(0, Number(snapVal(mx - interaction.offsetX).toFixed(2)));
+    f.y = Math.max(0, Number(snapVal(my - interaction.offsetY).toFixed(2)));
     renderAll();
   }
 });
 
 window.addEventListener("mouseup", () => {
-  if (interaction && interaction.mode === "calibrate") {
-    const distPx = Math.hypot(
-      interaction.endPx - interaction.startPx,
-      interaction.endPy - interaction.startPy
-    );
-    isCalibrating = false;
-    document.getElementById("calibrationBanner").classList.add("hidden");
+  if (!interaction) return;
+  const s = state.pxPerMeter;
+
+  if (interaction.mode === "calibrate") {
+    const distPx = Math.hypot(interaction.endPx - interaction.startPx, interaction.endPy - interaction.startPy);
+    setToolMode("select");
     if (distPx > 15) {
-      const metersStr = window.prompt("Real-world length of this line in meters (e.g., 5.0):", "5.0");
-      const meters = parseFloat(metersStr);
+      const meters = parseFloat(window.prompt("Real-world length of this line in meters (e.g. 5.40):", "5.00"));
       if (meters > 0) {
-        state.pxPerMeter = Math.max(20, Math.min(150, Math.round(distPx / meters)));
+        state.pxPerMeter = Math.max(25, Math.min(160, Math.round(distPx / meters)));
         document.getElementById("scaleSlider").value = state.pxPerMeter;
         document.getElementById("scaleValue").textContent = `${state.pxPerMeter} px/m`;
       }
@@ -946,13 +1158,66 @@ window.addEventListener("mouseup", () => {
     renderAll();
     return;
   }
+
+  if (interaction.mode === "drawWall") {
+    const x2 = Number((interaction.endPx / s).toFixed(2));
+    const y2 = Number((interaction.endPy / s).toFixed(2));
+    if (Math.hypot(x2 - interaction.startMx, y2 - interaction.startMy) >= 0.25) {
+      const newWall = {
+        id: `w_${Date.now()}`,
+        label: `Wall ${state.walls.length + 1}`,
+        x1: interaction.startMx,
+        y1: interaction.startMy,
+        x2,
+        y2,
+        thickness: 0.10,
+        wallType: "partition",
+        paintSku: "matte",
+        paintSides: 2,
+        openings: []
+      };
+      state.walls.push(newWall);
+      state.selected = { kind: "wall", id: newWall.id };
+    }
+    setToolMode("select");
+    interaction = null;
+    renderAll();
+    return;
+  }
+
   interaction = null;
 });
 
-// --- TOOLBAR & EXPORTS ---
+// --- TOOLBAR CONTROLS & EXPORTS ---
+document.getElementById("drawWallModeBtn").addEventListener("click", () => {
+  setToolMode(toolMode === "drawWall" ? "select" : "drawWall");
+});
+
 document.getElementById("calibrateBtn").addEventListener("click", () => {
-  isCalibrating = !isCalibrating;
-  document.getElementById("calibrationBanner").classList.toggle("hidden", !isCalibrating);
+  setToolMode(toolMode === "calibrate" ? "select" : "calibrate");
+});
+
+document.getElementById("addFloorBtn").addEventListener("click", () => {
+  const newFloor = {
+    id: `f_${Date.now()}`,
+    name: `Floor Zone ${state.floors.length + 1}`,
+    x: 2.00,
+    y: 2.00,
+    w: 3.50,
+    d: 3.00,
+    tileSku: "porcelain",
+    sockets: 2,
+    lights: 1,
+    water: 0
+  };
+  state.floors.push(newFloor);
+  state.selected = { kind: "floor", id: newFloor.id };
+  renderAll();
+});
+
+document.getElementById("snapStepSelect").addEventListener("change", (e) => {
+  state.snapStep = parseFloat(e.target.value);
+  saveState();
 });
 
 document.getElementById("overlayOpacity").addEventListener("input", (e) => {
@@ -979,37 +1244,20 @@ document.getElementById("scaleSlider").addEventListener("input", (e) => {
 });
 
 document.getElementById("presetSelect").addEventListener("change", (e) => {
-  state.rooms = structuredClone(PRESETS[e.target.value]);
-  state.selectedId = state.rooms[0].id;
+  const preset = PRESETS[e.target.value];
+  state.walls = structuredClone(preset.walls);
+  state.floors = structuredClone(preset.floors);
+  state.selected = { kind: "wall", id: state.walls[0].id };
   renderAll();
 });
 
 document.getElementById("resetStorageBtn").addEventListener("click", () => {
   localStorage.removeItem(STORAGE_KEY);
-  state.rooms = structuredClone(PRESETS.serenity);
+  state.walls = structuredClone(PRESETS.serenity.walls);
+  state.floors = structuredClone(PRESETS.serenity.floors);
   state.catalog = structuredClone(DEFAULT_CATALOG);
-  state.selectedId = state.rooms[0].id;
+  state.selected = { kind: "wall", id: state.walls[0].id };
   renderCatalogEditors();
-  renderAll();
-});
-
-document.getElementById("addRoomBtn").addEventListener("click", () => {
-  const idx = state.rooms.length + 1;
-  const newRoom = {
-    id: `room_${Date.now()}`,
-    name: `Room ${idx}`,
-    x: 2.0,
-    y: 2.0,
-    w: 3.5,
-    d: 3.5,
-    tileSku: "porcelain",
-    paintSku: "matte",
-    color: "rgba(241, 245, 249, 0.8)",
-    openings: [{ id: `op_${Date.now()}`, type: "door", wall: "south", offset: 1.0, width: 0.9, height: 2.1, sill: 0 }],
-    mep: { sockets: 2, lights: 1, water: 0 }
-  };
-  state.rooms.push(newRoom);
-  state.selectedId = newRoom.id;
   renderAll();
 });
 
@@ -1037,22 +1285,32 @@ document.getElementById("planUpload").addEventListener("change", (e) => {
   img.src = URL.createObjectURL(file);
 });
 
-// Export 3D .OBJ
+// Export 3D .OBJ (Wall segments)
 document.getElementById("exportObjBtn").addEventListener("click", () => {
-  let objLines = ["# VillaPlan Studio 3D Export"];
+  let objLines = ["# VillaPlan Studio Wall-Based 3D Export"];
   let vOffset = 1;
   const h = state.ceilingHeight;
 
-  state.rooms.forEach((r) => {
-    objLines.push(`o ${r.name.replace(/\s+/g, "_")}`);
-    const x0 = r.x, x1 = r.x + r.w, z0 = r.y, z1 = r.y + r.d;
-    const verts = [
-      [x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1],
-      [x0, h, z0], [x1, h, z0], [x1, h, z1], [x0, h, z1]
+  state.walls.forEach((w) => {
+    const ang = wallAngle(w);
+    const nx = -Math.sin(ang) * (w.thickness / 2);
+    const ny = Math.cos(ang) * (w.thickness / 2);
+    objLines.push(`o ${w.label.replace(/\s+/g, "_")}`);
+
+    const pts = [
+      [w.x1 + nx, 0, w.y1 + ny],
+      [w.x2 + nx, 0, w.y2 + ny],
+      [w.x2 - nx, 0, w.y2 - ny],
+      [w.x1 - nx, 0, w.y1 - ny],
+      [w.x1 + nx, h, w.y1 + ny],
+      [w.x2 + nx, h, w.y2 + ny],
+      [w.x2 - nx, h, w.y2 - ny],
+      [w.x1 - nx, h, w.y1 - ny]
     ];
-    verts.forEach((v) => objLines.push(`v ${v[0].toFixed(3)} ${v[1].toFixed(3)} ${v[2].toFixed(3)}`));
+    pts.forEach((v) => objLines.push(`v ${v[0].toFixed(3)} ${v[1].toFixed(3)} ${v[2].toFixed(3)}`));
     const b = vOffset;
     objLines.push(`f ${b} ${b + 1} ${b + 2} ${b + 3}`);
+    objLines.push(`f ${b + 4} ${b + 5} ${b + 6} ${b + 7}`);
     objLines.push(`f ${b} ${b + 1} ${b + 5} ${b + 4}`);
     objLines.push(`f ${b + 1} ${b + 2} ${b + 6} ${b + 5}`);
     objLines.push(`f ${b + 2} ${b + 3} ${b + 7} ${b + 6}`);
@@ -1063,57 +1321,83 @@ document.getElementById("exportObjBtn").addEventListener("click", () => {
   const blob = new Blob([objLines.join("\n")], { type: "text/plain;charset=utf-8;" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "villaplan-model.obj";
+  a.download = "villaplan-walls-3d.obj";
   a.click();
 });
 
 // Export CSV
 document.getElementById("exportCsvBtn").addEventListener("click", () => {
   const rows = [
-    ["Room", "Area_m2", "Tile_SKU", "Tiles_m2", "Net_Walls_m2", "Paint_SKU", "Paint_L", "Doors", "Windows", "MEP_Openings_EUR", "Total_EUR"]
+    ["Element_Type", "Name", "Dimensions_m", "Net_Area_m2", "Material_SKU", "Quantity", "Unit", "Estimated_Cost_EUR"]
   ];
-  state.rooms.forEach((r) => {
-    const b = computeRoomBOQ(r);
+  state.walls.forEach((w) => {
+    const b = computeWallBOQ(w);
     rows.push([
-      `"${r.name}"`,
-      b.areaSqm.toFixed(2),
-      `"${b.tileSkuObj.name}"`,
-      b.tileWithWastageSqm.toFixed(2),
-      b.netWallSqm.toFixed(2),
-      `"${b.paintSkuObj.name}"`,
+      "Wall",
+      `"${w.label}"`,
+      `${b.len.toFixed(2)}x${w.thickness.toFixed(2)}`,
+      b.netPaintArea.toFixed(2),
+      `"${b.wallTypeObj.name} + ${b.paintSkuObj.name}"`,
       b.paintLiters.toFixed(2),
-      b.doorCount,
-      b.windowCount,
-      b.mepAndOpeningsCost.toFixed(2),
-      b.roomCost.toFixed(2)
+      "L_paint",
+      b.totalCost.toFixed(2)
     ]);
   });
+  state.floors.forEach((f) => {
+    const b = computeFloorBOQ(f);
+    rows.push([
+      "FloorZone",
+      `"${f.name}"`,
+      `${f.w.toFixed(2)}x${f.d.toFixed(2)}`,
+      b.area.toFixed(2),
+      `"${b.tileSkuObj.name}"`,
+      b.tileWithWastage.toFixed(2),
+      "m2_tiles",
+      b.totalCost.toFixed(2)
+    ]);
+  });
+
   const blob = new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "villaplan-vendor-boq.csv";
+  a.download = "villaplan-wall-boq.csv";
   a.click();
 });
 
-// Printable Vendor Purchase Order (PDF via Browser Print)
+// Printable Vendor Purchase Order
 document.getElementById("exportPoBtn").addEventListener("click", () => {
   let grandTotal = 0;
-  const rowsHtml = state.rooms
-    .map((r) => {
-      const b = computeRoomBOQ(r);
-      grandTotal += b.roomCost;
+  const wallRows = state.walls
+    .map((w) => {
+      const b = computeWallBOQ(w);
+      grandTotal += b.totalCost;
       return `
         <tr>
-          <td>${r.name}</td>
-          <td>${b.tileSkuObj.name} (${b.tileWithWastageSqm.toFixed(1)} m&sup2;)</td>
+          <td><strong>Wall:</strong> ${w.label} (${b.len.toFixed(2)}m &times; ${w.thickness.toFixed(2)}m)</td>
+          <td>${b.wallTypeObj.name}</td>
           <td>${b.paintSkuObj.name} (${b.paintLiters.toFixed(1)} L)</td>
-          <td>${b.doorCount}D / ${b.windowCount}W &bull; ${r.mep?.sockets || 0} soc, ${r.mep?.lights || 0} lgt, ${r.mep?.water || 0} H2O</td>
-          <td style="text-align:right"><strong>${b.roomCost.toFixed(2)} &euro;</strong></td>
+          <td>${b.doorCount} Door(s), ${b.windowCount} Win(s)</td>
+          <td style="text-align:right"><strong>${b.totalCost.toFixed(2)} &euro;</strong></td>
         </tr>`;
     })
     .join("");
 
-  const poWin = window.open("", "_blank", "width=900,height=700");
+  const floorRows = state.floors
+    .map((f) => {
+      const b = computeFloorBOQ(f);
+      grandTotal += b.totalCost;
+      return `
+        <tr>
+          <td><strong>Floor:</strong> ${f.name} (${f.w.toFixed(2)}m &times; ${f.d.toFixed(2)}m)</td>
+          <td>${b.tileSkuObj.name} (${b.tileWithWastage.toFixed(2)} m&sup2;)</td>
+          <td>&mdash;</td>
+          <td>${f.sockets} soc, ${f.lights} lgt, ${f.water} H2O</td>
+          <td style="text-align:right"><strong>${b.totalCost.toFixed(2)} &euro;</strong></td>
+        </tr>`;
+    })
+    .join("");
+
+  const poWin = window.open("", "_blank", "width=920,height=720");
   poWin.document.write(`
     <html>
     <head>
@@ -1122,26 +1406,26 @@ document.getElementById("exportPoBtn").addEventListener("click", () => {
         body { font-family: sans-serif; padding: 32px; color: #111; }
         h1 { margin-bottom: 4px; }
         .meta { color: #555; font-size: 13px; margin-bottom: 24px; }
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th, td { border: 1px solid #ddd; padding: 9px; text-align: left; }
         th { background: #f3f5f8; }
         .total { text-align: right; font-size: 18px; margin-top: 20px; color: #1d4ed8; }
       </style>
     </head>
     <body>
-      <h1>Vendor Purchase Order (BOQ)</h1>
-      <div class="meta">Generated by VillaPlan Studio &bull; Date: ${new Date().toLocaleDateString()} &bull; Ceiling Height: ${state.ceilingHeight} m</div>
+      <h1>Vendor Purchase Order (Wall-Based BOQ)</h1>
+      <div class="meta">Generated by VillaPlan Studio &bull; Date: ${new Date().toLocaleDateString()} &bull; Wall Height: ${state.ceilingHeight.toFixed(2)} m</div>
       <table>
         <thead>
           <tr>
-            <th>Room</th>
-            <th>Flooring (incl. ${state.tileWastage}% wastage)</th>
-            <th>Wall Paint (${state.paintCoats} coats)</th>
-            <th>Openings &amp; MEP</th>
+            <th>Element</th>
+            <th>Primary Material</th>
+            <th>Paint Finish (${state.paintCoats} coats)</th>
+            <th>Openings / MEP</th>
             <th style="text-align:right">Subtotal</th>
           </tr>
         </thead>
-        <tbody>${rowsHtml}</tbody>
+        <tbody>${wallRows}${floorRows}</tbody>
       </table>
       <div class="total"><strong>Estimated Vendor Total: ${grandTotal.toFixed(2)} &euro;</strong></div>
       <script>window.onload = () => window.print();</script>
@@ -1154,7 +1438,7 @@ document.getElementById("exportPoBtn").addEventListener("click", () => {
 function renderAll() {
   saveState();
   draw2DPlan();
-  renderRoomEditor();
+  renderInspector();
   rebuild3DScene();
   renderBOQ();
 }
