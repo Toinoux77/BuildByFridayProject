@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VillaPlan 3D &amp; Vendor BOQ</title>
   <link rel="stylesheet" href="./styles.css" />
-  <!-- Three.js (lightweight and stable r128 build via CDN) -->
+  <!-- Three.js r128 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
@@ -14,7 +14,7 @@
       <span class="brand-badge">3D / BOQ</span>
       <div>
         <h1>VillaPlan Studio</h1>
-        <p class="subtitle">2D Trace Overlay → 3D Engine → Vendor Purchase Order</p>
+        <p class="subtitle">2D Trace &amp; Openings &rarr; 3D Engine &rarr; Vendor Purchase Order</p>
       </div>
     </div>
 
@@ -29,7 +29,9 @@
         <option value="serenity">Villa Serenity</option>
         <option value="pavilion">The Pavilion</option>
       </select>
-      <button id="exportCsvBtn" class="btn-primary">Export CSV</button>
+      <button id="resetStorageBtn" class="btn-secondary" title="Reset saved changes">Reset</button>
+      <button id="exportCsvBtn" class="btn-secondary">Export CSV</button>
+      <button id="exportPoBtn" class="btn-primary">Print Vendor PO</button>
     </div>
   </header>
 
@@ -50,22 +52,46 @@
 
         <label class="inline-control">
           Scale
-          <input type="range" id="scaleSlider" min="35" max="100" value="60" />
+          <input type="range" id="scaleSlider" min="30" max="110" value="60" />
           <span id="scaleValue">60 px/m</span>
         </label>
 
+        <button id="calibrateBtn" class="btn-secondary">Calibrate Scale</button>
         <button id="addRoomBtn" class="btn-secondary">+ Add Room</button>
+      </div>
+
+      <div id="calibrationBanner" class="calib-banner hidden">
+        Click and drag across a known wall on the background plan to calibrate scale.
       </div>
 
       <div class="split-2d">
         <div class="canvas-stage">
-          <canvas id="planCanvas" width="860" height="540"></canvas>
-          <p class="caption">Tip: drag a room to trace over the plan (0.5 m snap grid) or click to edit its properties.</p>
+          <canvas id="planCanvas" width="880" height="560"></canvas>
+          <p class="caption">
+            Tip: drag a room to move (0.5 m snap), drag its orange corner/edge handles to resize, or add doors &amp; windows in the inspector.
+          </p>
         </div>
 
         <aside class="inspector">
           <h3>Selected Room</h3>
           <div id="roomEditorFields" class="editor-stack"></div>
+
+          <div class="inspector-section">
+            <div class="section-header">
+              <h4>Doors &amp; Windows</h4>
+              <div class="btn-row">
+                <button id="addDoorBtn" class="btn-mini">+ Door</button>
+                <button id="addWindowBtn" class="btn-mini">+ Window</button>
+              </div>
+            </div>
+            <div id="openingsList" class="openings-stack"></div>
+          </div>
+
+          <div class="inspector-section">
+            <h4>MEP Trades (Room)</h4>
+            <div id="mepEditorFields" class="mep-grid"></div>
+          </div>
+
           <button id="deleteRoomBtn" class="btn-danger">Delete Room</button>
         </aside>
       </div>
@@ -80,7 +106,8 @@
         </label>
         <button id="toggleCutawayBtn" class="btn-secondary">Mode: Full Walls</button>
         <button id="resetCameraBtn" class="btn-secondary">Reset Camera</button>
-        <span class="hint">Drag inside the 3D view to orbit the camera</span>
+        <button id="exportObjBtn" class="btn-secondary">Export 3D (.OBJ)</button>
+        <span class="hint">Left-drag to orbit &bull; Scroll to zoom</span>
       </div>
 
       <div id="threeContainer" class="three-full"></div>
@@ -94,7 +121,7 @@
           <input type="number" id="paintCoats" min="1" max="5" value="2" />
         </label>
         <label class="inline-control">
-          Coverage (m²/L)
+          Coverage (m&sup2;/L)
           <input type="number" id="paintCoverage" step="0.5" min="4" max="20" value="10" />
         </label>
         <label class="inline-control">
@@ -105,31 +132,34 @@
 
       <div class="boq-layout">
         <div class="price-db-card">
-          <h3>Price Base (Project Rate Sheet)</h3>
-          <p class="small-muted">Built from vendor rate cards and past project history. Edit rates here to simulate vendor billing.</p>
-          <div class="db-grid">
-            <label>
-              Floor Tiles (€/m²)
-              <input type="number" id="tilePrice" step="5" min="0" value="65" />
-            </label>
-            <label>
-              Wall Paint (€/L)
-              <input type="number" id="paintPrice" step="1" min="0" value="18" />
-            </label>
-          </div>
+          <h3>Price Base (Vendor SKU Catalog)</h3>
+          <p class="small-muted">Edit unit rates below to simulate vendor pricing across rooms and MEP trades.</p>
+
+          <div class="db-group-title">Floor Tiles (&euro;/m&sup2;)</div>
+          <div id="tileCatalogInputs" class="db-grid"></div>
+
+          <div class="db-group-title">Wall Paints (&euro;/L)</div>
+          <div id="paintCatalogInputs" class="db-grid"></div>
+
+          <div class="db-group-title">MEP &amp; Openings Unit Rates (&euro;/unit)</div>
+          <div id="mepCatalogInputs" class="db-grid"></div>
 
           <div class="summary-box">
             <div class="summary-line">
               <span>Total Tiles (incl. wastage)</span>
-              <strong id="totalTileArea">0 m²</strong>
+              <strong id="totalTileArea">0 m&sup2;</strong>
             </div>
             <div class="summary-line">
               <span>Total Paint (net wall area)</span>
               <strong id="totalPaintLiters">0 L</strong>
             </div>
+            <div class="summary-line">
+              <span>MEP &amp; Openings Total</span>
+              <strong id="totalMepCost">0 &euro;</strong>
+            </div>
             <div class="summary-line grand">
               <span>Estimated Vendor Total</span>
-              <strong id="grandTotalCost">0 €</strong>
+              <strong id="grandTotalCost">0 &euro;</strong>
             </div>
           </div>
         </div>
