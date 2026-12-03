@@ -25,133 +25,274 @@ const DEFAULT_CATALOG = {
 };
 
 const PRESETS = {
-  serenity: {
+  build3: {
     walls: [
-      // Outer structural shell (precise centimeter dimensions)
+      // --- Letter B ---
       {
-        id: "w1",
-        label: "North Facade Wall",
-        x1: 1.00, y1: 1.00, x2: 11.40, y2: 1.00,
-        thickness: 0.25, wallType: "structural", paintSku: "eggshell", paintSides: 1,
+        id: "b_spine",
+        label: "B Vertical Spine",
+        x1: 1.00, y1: 1.20, x2: 1.00, y2: 4.80,
+        thickness: 0.25, wallType: "structural", paintSku: "eggshell", paintSides: 2,
         openings: [
-          { id: "op1", type: "window", offset: 1.35, width: 1.80, height: 1.40, sill: 0.90 },
-          { id: "op2", type: "window", offset: 4.15, width: 1.80, height: 1.40, sill: 0.90 },
-          { id: "op3", type: "window", offset: 7.80, width: 1.40, height: 1.30, sill: 0.95 }
+          { id: "b_w1", type: "window", offset: 0.70, width: 0.55, height: 0.65, sill: 1.00 },
+          { id: "b_w2", type: "window", offset: 2.35, width: 0.55, height: 0.65, sill: 1.00 }
         ]
       },
       {
-        id: "w2",
-        label: "East Facade Wall",
-        x1: 11.40, y1: 1.00, x2: 11.40, y2: 8.20,
-        thickness: 0.25, wallType: "structural", paintSku: "matte", paintSides: 1,
+        id: "b_top",
+        label: "B Top Bar",
+        x1: 1.00, y1: 1.20, x2: 2.30, y2: 1.20,
+        thickness: 0.20, wallType: "structural", paintSku: "matte", paintSides: 2,
         openings: [
-          { id: "op4", type: "window", offset: 1.40, width: 1.20, height: 1.20, sill: 1.00 },
-          { id: "op5", type: "window", offset: 4.80, width: 1.50, height: 1.30, sill: 0.90 }
+          { id: "b_w3", type: "window", offset: 0.45, width: 0.45, height: 0.55, sill: 1.10 }
         ]
       },
       {
-        id: "w3",
-        label: "South Facade Wall",
-        x1: 11.40, y1: 8.20, x2: 1.00, y2: 8.20,
-        thickness: 0.25, wallType: "structural", paintSku: "sage", paintSides: 1,
+        id: "b_mid",
+        label: "B Mid Bar",
+        x1: 1.00, y1: 3.00, x2: 2.20, y2: 3.00,
+        thickness: 0.16, wallType: "partition", paintSku: "matte", paintSides: 2,
+        openings: []
+      },
+      {
+        id: "b_bot",
+        label: "B Bottom Bar",
+        x1: 1.00, y1: 4.80, x2: 2.30, y2: 4.80,
+        thickness: 0.20, wallType: "structural", paintSku: "matte", paintSides: 2,
         openings: [
-          { id: "op6", type: "door", offset: 4.65, width: 1.00, height: 2.15, sill: 0.00 },
-          { id: "op7", type: "window", offset: 7.40, width: 1.60, height: 1.35, sill: 0.90 }
+          { id: "b_w4", type: "window", offset: 0.45, width: 0.45, height: 0.55, sill: 1.10 }
         ]
       },
       {
-        id: "w4",
-        label: "West Facade Wall",
-        x1: 1.00, y1: 8.20, x2: 1.00, y2: 1.00,
-        thickness: 0.25, wallType: "structural", paintSku: "eggshell", paintSides: 1,
+        id: "b_upper_r",
+        label: "B Upper Right Wall",
+        x1: 2.30, y1: 1.20, x2: 2.30, y2: 3.00,
+        thickness: 0.20, wallType: "structural", paintSku: "sage", paintSides: 2,
         openings: [
-          { id: "op8", type: "window", offset: 2.20, width: 1.40, height: 1.35, sill: 0.90 }
-        ]
-      },
-      // Interior partitions (10 cm)
-      {
-        id: "w5",
-        label: "Living / Night Partition",
-        x1: 7.20, y1: 1.00, x2: 7.20, y2: 8.20,
-        thickness: 0.10, wallType: "partition", paintSku: "matte", paintSides: 2,
-        openings: [
-          { id: "op9", type: "door", offset: 3.10, width: 0.93, height: 2.10, sill: 0.00 }
+          { id: "b_w5", type: "window", offset: 0.60, width: 0.50, height: 0.60, sill: 1.05 }
         ]
       },
       {
-        id: "w6",
-        label: "Kitchen Partition",
-        x1: 1.00, y1: 4.85, x2: 4.60, y2: 4.85,
-        thickness: 0.10, wallType: "partition", paintSku: "matte", paintSides: 2,
+        id: "b_lower_r",
+        label: "B Lower Right Wall",
+        x1: 2.30, y1: 3.00, x2: 2.30, y2: 4.80,
+        thickness: 0.20, wallType: "structural", paintSku: "sage", paintSides: 2,
         openings: [
-          { id: "op10", type: "door", offset: 2.30, width: 0.83, height: 2.10, sill: 0.00 }
+          { id: "b_w6", type: "window", offset: 0.60, width: 0.50, height: 0.60, sill: 1.05 }
+        ]
+      },
+
+      // --- Letter U ---
+      {
+        id: "u_left",
+        label: "U Left Wall",
+        x1: 3.00, y1: 1.20, x2: 3.00, y2: 4.80,
+        thickness: 0.22, wallType: "structural", paintSku: "eggshell", paintSides: 2,
+        openings: [
+          { id: "u_w1", type: "window", offset: 0.80, width: 0.55, height: 0.65, sill: 1.00 },
+          { id: "u_w2", type: "window", offset: 2.30, width: 0.55, height: 0.65, sill: 1.00 }
         ]
       },
       {
-        id: "w7",
-        label: "Bedroom Divider",
-        x1: 7.20, y1: 4.60, x2: 11.40, y2: 4.60,
-        thickness: 0.10, wallType: "partition", paintSku: "sage", paintSides: 2,
+        id: "u_bot",
+        label: "U Bottom Base",
+        x1: 3.00, y1: 4.80, x2: 4.50, y2: 4.80,
+        thickness: 0.22, wallType: "structural", paintSku: "matte", paintSides: 2,
         openings: [
-          { id: "op11", type: "door", offset: 0.65, width: 0.83, height: 2.10, sill: 0.00 }
+          { id: "u_w3", type: "window", offset: 0.50, width: 0.50, height: 0.55, sill: 1.10 }
+        ]
+      },
+      {
+        id: "u_right",
+        label: "U Right Wall",
+        x1: 4.50, y1: 1.20, x2: 4.50, y2: 4.80,
+        thickness: 0.22, wallType: "structural", paintSku: "eggshell", paintSides: 2,
+        openings: [
+          { id: "u_w4", type: "window", offset: 0.80, width: 0.55, height: 0.65, sill: 1.00 },
+          { id: "u_w5", type: "window", offset: 2.30, width: 0.55, height: 0.65, sill: 1.00 }
+        ]
+      },
+
+      // --- Letter I ---
+      {
+        id: "i_stem",
+        label: "I Vertical Wall",
+        x1: 5.30, y1: 1.20, x2: 5.30, y2: 4.80,
+        thickness: 0.22, wallType: "structural", paintSku: "sage", paintSides: 2,
+        openings: [
+          { id: "i_w1", type: "window", offset: 0.70, width: 0.50, height: 0.60, sill: 1.05 },
+          { id: "i_w2", type: "window", offset: 2.35, width: 0.50, height: 0.60, sill: 1.05 }
+        ]
+      },
+
+      // --- Letter L ---
+      {
+        id: "l_vert",
+        label: "L Vertical Wall",
+        x1: 6.10, y1: 1.20, x2: 6.10, y2: 4.80,
+        thickness: 0.22, wallType: "structural", paintSku: "eggshell", paintSides: 2,
+        openings: [
+          { id: "l_w1", type: "window", offset: 1.50, width: 0.55, height: 0.65, sill: 1.00 }
+        ]
+      },
+      {
+        id: "l_base",
+        label: "L Base Wall",
+        x1: 6.10, y1: 4.80, x2: 7.50, y2: 4.80,
+        thickness: 0.20, wallType: "structural", paintSku: "matte", paintSides: 2,
+        openings: [
+          { id: "l_w2", type: "window", offset: 0.45, width: 0.50, height: 0.55, sill: 1.10 }
+        ]
+      },
+
+      // --- Letter D ---
+      {
+        id: "d_spine",
+        label: "D Vertical Spine",
+        x1: 8.20, y1: 1.20, x2: 8.20, y2: 4.80,
+        thickness: 0.24, wallType: "structural", paintSku: "matte", paintSides: 2,
+        openings: [
+          { id: "d_w1", type: "window", offset: 1.50, width: 0.55, height: 0.65, sill: 1.00 }
+        ]
+      },
+      {
+        id: "d_top",
+        label: "D Top Wall",
+        x1: 8.20, y1: 1.20, x2: 9.40, y2: 1.20,
+        thickness: 0.20, wallType: "structural", paintSku: "eggshell", paintSides: 2,
+        openings: [
+          { id: "d_w2", type: "window", offset: 0.35, width: 0.50, height: 0.55, sill: 1.10 }
+        ]
+      },
+      {
+        id: "d_bot",
+        label: "D Bottom Wall",
+        x1: 8.20, y1: 4.80, x2: 9.40, y2: 4.80,
+        thickness: 0.20, wallType: "structural", paintSku: "eggshell", paintSides: 2,
+        openings: [
+          { id: "d_w3", type: "window", offset: 0.35, width: 0.50, height: 0.55, sill: 1.10 }
+        ]
+      },
+      {
+        id: "d_right",
+        label: "D Right Wall",
+        x1: 9.40, y1: 1.20, x2: 9.40, y2: 4.80,
+        thickness: 0.22, wallType: "structural", paintSku: "sage", paintSides: 2,
+        openings: [
+          { id: "d_w4", type: "window", offset: 0.70, width: 0.55, height: 0.65, sill: 1.00 },
+          { id: "d_w5", type: "window", offset: 2.35, width: 0.55, height: 0.65, sill: 1.00 }
+        ]
+      },
+
+      // --- Digit 3 ---
+      {
+        id: "three_top",
+        label: "3 Top Wall",
+        x1: 10.10, y1: 1.20, x2: 11.50, y2: 1.20,
+        thickness: 0.20, wallType: "structural", paintSku: "eggshell", paintSides: 2,
+        openings: [
+          { id: "t_w1", type: "window", offset: 0.45, width: 0.50, height: 0.55, sill: 1.10 }
+        ]
+      },
+      {
+        id: "three_mid",
+        label: "3 Middle Wall",
+        x1: 10.30, y1: 3.00, x2: 11.50, y2: 3.00,
+        thickness: 0.16, wallType: "partition", paintSku: "matte", paintSides: 2,
+        openings: []
+      },
+      {
+        id: "three_bot",
+        label: "3 Bottom Wall",
+        x1: 10.10, y1: 4.80, x2: 11.50, y2: 4.80,
+        thickness: 0.20, wallType: "structural", paintSku: "eggshell", paintSides: 2,
+        openings: [
+          { id: "t_w2", type: "window", offset: 0.45, width: 0.50, height: 0.55, sill: 1.10 }
+        ]
+      },
+      {
+        id: "three_upper_r",
+        label: "3 Upper Right Wall",
+        x1: 11.50, y1: 1.20, x2: 11.50, y2: 3.00,
+        thickness: 0.22, wallType: "structural", paintSku: "sage", paintSides: 2,
+        openings: [
+          { id: "t_w3", type: "window", offset: 0.60, width: 0.55, height: 0.60, sill: 1.05 }
+        ]
+      },
+      {
+        id: "three_lower_r",
+        label: "3 Lower Right Wall",
+        x1: 11.50, y1: 3.00, x2: 11.50, y2: 4.80,
+        thickness: 0.22, wallType: "structural", paintSku: "sage", paintSides: 2,
+        openings: [
+          { id: "t_w4", type: "window", offset: 0.60, width: 0.55, height: 0.60, sill: 1.05 }
         ]
       }
     ],
     floors: [
-      { id: "f1", name: "Living & Dining", x: 1.00, y: 1.00, w: 6.20, d: 3.85, tileSku: "oak", sockets: 6, lights: 3, water: 0 },
-      { id: "f2", name: "Kitchen", x: 1.00, y: 4.85, w: 6.20, d: 3.35, tileSku: "porcelain", sockets: 6, lights: 2, water: 2 },
-      { id: "f3", name: "Master Suite", x: 7.20, y: 1.00, w: 4.20, d: 3.60, tileSku: "oak", sockets: 4, lights: 2, water: 0 },
-      { id: "f4", name: "Guest & Bath", x: 7.20, y: 4.60, w: 4.20, d: 3.60, tileSku: "marble", sockets: 3, lights: 2, water: 3 }
+      { id: "b3_f1", name: "BUILD3 Plinth Slab", x: 0.70, y: 0.90, w: 11.10, d: 4.20, tileSku: "porcelain", sockets: 12, lights: 6, water: 0 }
     ]
   },
-  pavilion: {
+  build3_compact: {
     walls: [
       {
-        id: "pw1",
-        label: "North Glass Wall",
-        x1: 1.50, y1: 1.50, x2: 10.50, y2: 1.50,
-        thickness: 0.25, wallType: "structural", paintSku: "matte", paintSides: 1,
-        openings: [
-          { id: "pop1", type: "window", offset: 1.80, width: 2.40, height: 1.60, sill: 0.80 },
-          { id: "pop2", type: "window", offset: 5.20, width: 2.40, height: 1.60, sill: 0.80 }
-        ]
+        id: "c_b_v", label: "B Spine", x1: 1.50, y1: 1.50, x2: 1.50, y2: 4.10,
+        thickness: 0.22, wallType: "structural", paintSku: "eggshell", paintSides: 2,
+        openings: [{ id: "cw1", type: "window", offset: 1.00, width: 0.50, height: 0.60, sill: 1.00 }]
       },
       {
-        id: "pw2",
-        label: "East Wall",
-        x1: 10.50, y1: 1.50, x2: 10.50, y2: 7.50,
-        thickness: 0.25, wallType: "structural", paintSku: "matte", paintSides: 1,
+        id: "c_b_t", label: "B Top", x1: 1.50, y1: 1.50, x2: 2.50, y2: 1.50,
+        thickness: 0.18, wallType: "structural", paintSku: "matte", paintSides: 2,
         openings: []
       },
       {
-        id: "pw3",
-        label: "South Wall",
-        x1: 10.50, y1: 7.50, x2: 1.50, y2: 7.50,
-        thickness: 0.25, wallType: "structural", paintSku: "eggshell", paintSides: 1,
-        openings: [
-          { id: "pop3", type: "door", offset: 4.00, width: 1.00, height: 2.15, sill: 0.00 }
-        ]
-      },
-      {
-        id: "pw4",
-        label: "West Wall",
-        x1: 1.50, y1: 7.50, x2: 1.50, y2: 1.50,
-        thickness: 0.25, wallType: "structural", paintSku: "matte", paintSides: 1,
+        id: "c_b_m", label: "B Mid", x1: 1.50, y1: 2.80, x2: 2.40, y2: 2.80,
+        thickness: 0.14, wallType: "partition", paintSku: "matte", paintSides: 2,
         openings: []
       },
       {
-        id: "pw5",
-        label: "Studio Partition",
-        x1: 6.80, y1: 1.50, x2: 6.80, y2: 7.50,
-        thickness: 0.12, wallType: "partition", paintSku: "sage", paintSides: 2,
-        openings: [
-          { id: "pop4", type: "door", offset: 2.50, width: 0.90, height: 2.10, sill: 0.00 }
-        ]
+        id: "c_b_b", label: "B Bot", x1: 1.50, y1: 4.10, x2: 2.50, y2: 4.10,
+        thickness: 0.18, wallType: "structural", paintSku: "matte", paintSides: 2,
+        openings: []
+      },
+      {
+        id: "c_b_r1", label: "B Upper R", x1: 2.50, y1: 1.50, x2: 2.50, y2: 2.80,
+        thickness: 0.18, wallType: "structural", paintSku: "sage", paintSides: 2,
+        openings: [{ id: "cw2", type: "window", offset: 0.40, width: 0.45, height: 0.55, sill: 1.05 }]
+      },
+      {
+        id: "c_b_r2", label: "B Lower R", x1: 2.50, y1: 2.80, x2: 2.50, y2: 4.10,
+        thickness: 0.18, wallType: "structural", paintSku: "sage", paintSides: 2,
+        openings: [{ id: "cw3", type: "window", offset: 0.40, width: 0.45, height: 0.55, sill: 1.05 }]
+      },
+      {
+        id: "c_3_t", label: "3 Top", x1: 3.40, y1: 1.50, x2: 4.60, y2: 1.50,
+        thickness: 0.18, wallType: "structural", paintSku: "eggshell", paintSides: 2,
+        openings: [{ id: "cw4", type: "window", offset: 0.35, width: 0.45, height: 0.55, sill: 1.05 }]
+      },
+      {
+        id: "c_3_m", label: "3 Mid", x1: 3.60, y1: 2.80, x2: 4.60, y2: 2.80,
+        thickness: 0.14, wallType: "partition", paintSku: "matte", paintSides: 2,
+        openings: []
+      },
+      {
+        id: "c_3_b", label: "3 Bot", x1: 3.40, y1: 4.10, x2: 4.60, y2: 4.10,
+        thickness: 0.18, wallType: "structural", paintSku: "eggshell", paintSides: 2,
+        openings: [{ id: "cw5", type: "window", offset: 0.35, width: 0.45, height: 0.55, sill: 1.05 }]
+      },
+      {
+        id: "c_3_r1", label: "3 Upper R", x1: 4.60, y1: 1.50, x2: 4.60, y2: 2.80,
+        thickness: 0.20, wallType: "structural", paintSku: "sage", paintSides: 2,
+        openings: [{ id: "cw6", type: "window", offset: 0.40, width: 0.45, height: 0.55, sill: 1.05 }]
+      },
+      {
+        id: "c_3_r2", label: "3 Lower R", x1: 4.60, y1: 2.80, x2: 4.60, y2: 4.10,
+        thickness: 0.20, wallType: "structural", paintSku: "sage", paintSides: 2,
+        openings: [{ id: "cw7", type: "window", offset: 0.40, width: 0.45, height: 0.55, sill: 1.05 }]
       }
     ],
     floors: [
-      { id: "pf1", name: "Main Gallery", x: 1.50, y: 1.50, w: 5.30, d: 6.00, tileSku: "marble", sockets: 6, lights: 4, water: 0 },
-      { id: "pf2", name: "Private Suite", x: 6.80, y: 1.50, w: 3.70, d: 6.00, tileSku: "oak", sockets: 4, lights: 2, water: 2 }
+      { id: "c_f1", name: "Compact Pad", x: 1.20, y: 1.20, w: 3.70, d: 3.20, tileSku: "porcelain", sockets: 4, lights: 2, water: 0 }
     ]
   }
 };
@@ -159,8 +300,8 @@ const PRESETS = {
 function loadInitialState() {
   const base = {
     activeTab: "tab-2d",
-    walls: structuredClone(PRESETS.serenity.walls),
-    floors: structuredClone(PRESETS.serenity.floors),
+    walls: structuredClone(PRESETS.build3.walls),
+    floors: structuredClone(PRESETS.build3.floors),
     catalog: structuredClone(DEFAULT_CATALOG),
     selected: { kind: "wall", id: "w1" }, // { kind: 'wall'|'floor', id }
     pxPerMeter: 65,
@@ -1253,8 +1394,8 @@ document.getElementById("presetSelect").addEventListener("change", (e) => {
 
 document.getElementById("resetStorageBtn").addEventListener("click", () => {
   localStorage.removeItem(STORAGE_KEY);
-  state.walls = structuredClone(PRESETS.serenity.walls);
-  state.floors = structuredClone(PRESETS.serenity.floors);
+  state.walls = structuredClone(PRESETS.build3.walls);
+  state.floors = structuredClone(PRESETS.build3.floors);
   state.catalog = structuredClone(DEFAULT_CATALOG);
   state.selected = { kind: "wall", id: state.walls[0].id };
   renderCatalogEditors();
